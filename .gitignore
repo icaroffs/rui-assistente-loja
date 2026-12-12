@@ -1,0 +1,18 @@
+# Ambiente virtual e caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Dados gerados em tempo de execução
+data/loja_rui.db
+data/loja_rui.db-journal
+data/loja_rui.db-wal
+data/loja_rui.db-shm
+data/rag_index.json
+data/.auth_secret
+data/backups/
+data/staging_catalogo*.csv
+
+# Sistema
+Thumbs.db
+.DS_Store

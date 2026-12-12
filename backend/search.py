@@ -1,0 +1,740 @@
+"""Pesquisa em cascata: código de barras → catálogo → documentação → resposta."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from . import config
+from .database import (
+    buscar_por_codigo,
+    buscar_texto,
+    normalizar,
+    radicais,
+    registar_log,
+    tokens_compativeis,
+    tokens_relevantes,
+    vocabulario_catalogo,
+)
+from .llm_client import OllamaClient
+from .rag_store import RagStore
+
+LIMIAR_ARTIGO = 65.0
+LIMIAR_DOCUMENTO = 0.14
+
+INTENCAO_PRECO = re.compile(
+    r"\b(preco|precos|quanto custa|quanto custam|quanto e|quanto fica|quanto vale|valor|custa|custam)\b"
+)
+INTENCAO_ESPACIAL = re.compile(
+    r"\b(onde|fica|ficam|localizacao|localizar|chegar|chego|corredor|setor|planta|mapa|zona)\b"
+)
+INTENCAO_CONCEITUAL = re.compile(
+    r"\b(como|qual|quais|posso|devo|preciso|quando|porque|horario|horarios|"
+    r"funciona|abre|fecha|devolver|devolucao|garantia|pagamento|encomenda|entrega|"
+    r"acessibilidade|informacao)\b|o que|para que"
+)
+
+_CODIGO_EAN = re.compile(r"\b\d{8,13}\b")
+_CODIGO_INTERNO = re.compile(r"\b([A-Za-z]{2,5}\d{3,6})\b")
+
+_ROTULOS_ESTADO = {
+    "ativo": "ativo",
+    "sem_stock": "sem stock",
+    "nao_trabalhado": "não trabalhado",
+}
+
+# Expressões de intenção/ruído que não ajudam a identificar o artigo.
+_RUIDO = re.compile(
+    r"\b(?:"
+    r"quanto\s+(?:custa|custam|vale|valem|fica|e)|"
+    r"qual\s+e\s+o\s+preco|"
+    r"precos?|valor|"
+    r"onde\s+(?:fica|ficam|e|estao)|"
+    r"quero|queria|gostaria|procuro|preciso|"
+    r"podes?\s+(?:dizer|indicar|ajudar)|"
+    r"encontrar|localizar|comprar|"
+    r"por\s+favor|obrigado|obrigada|me\s+ajuda|"
+    r"ola|oi|bom\s+dia|boa\s+tarde|boa\s+noite|"
+    r"rui\b|"
+    r"tem|tens|ha|existe|existem"
+    r")\b"
+)
+
+
+def _limpar_consulta(termo: str) -> str:
+    alvo = normalizar(termo)
+    alvo = _RUIDO.sub(" ", alvo)
+    # Remove artigos iniciais (pode haver mais do que um após o ruído).
+    for _ in range(3):
+        novo = re.sub(r"^(?:o|a|os|as|um|uma|uns|umas)\s+", "", alvo.strip())
+        if novo == alvo:
+            break
+        alvo = novo
+    alvo = re.sub(r"\s+", " ", alvo).strip(" ?!.,;:-")
+    return alvo or normalizar(termo)
+
+
+def _carregar_zonas() -> list[dict]:
+    try:
+        mapa = json.loads(config.MAPA_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    return mapa.get("zonas", [])
+
+
+ZONAS = _carregar_zonas()
+POR_CODIGO = {zona["codigo"]: zona for zona in ZONAS}
+
+_ALIASES_ZONA = {
+    "espaco aberto de frescos": "Padaria",
+    "padaria e pastelaria": "Padaria",
+    "frutaria e legumes": "Frutaria",
+    "nao alimentar": "NA1",
+    "peixaria": "Peixaria",
+    "padaria": "Padaria",
+    "pastelaria": "Padaria",
+    "frutaria": "Frutaria",
+    "frutas": "Frutaria",
+    "legumes": "Frutaria",
+    "caixa": "Caixas",
+    "caixas": "Caixas",
+    "entrada": "Entrada",
+    "saida": "Saída",
+    "atendimento": "Atendimento",
+    "armazem": "Armazém",
+    "rececao": "Receção",
+    "charcutaria": "CH1",
+    "congelados": "C1",
+    "garrafeira": "G1",
+    "alimentar": "A1",
+    "frescos": "Padaria",
+}
+
+
+def _preco(valor: float | None) -> str:
+    if valor is None:
+        return "—"
+    return f"{valor:.2f}".replace(".", ",") + " €"
+
+
+def _marca(artigo: dict) -> str:
+    marca = (artigo.get("marca") or "").strip()
+    return f" ({marca})" if marca else ""
+
+
+def extrair_codigo(texto: str) -> str | None:
+    """Deteta um código de barras (8–13 dígitos) ou código interno no texto."""
+    encontrado = _CODIGO_EAN.search(texto or "")
+    if encontrado:
+        return encontrado.group(0)
+    encontrado = _CODIGO_INTERNO.search(texto or "")
+    if encontrado:
+        return encontrado.group(1).upper()
+    return None
+
+
+def _zona_da_pergunta(termo_norm: str) -> dict | None:
+    """Identifica uma zona da planta referida na pergunta."""
+    if not termo_norm:
+        return None
+
+    for alias, codigo in sorted(_ALIASES_ZONA.items(), key=lambda par: -len(par[0])):
+        if re.search(rf"\b{re.escape(alias)}\b", termo_norm):
+            return POR_CODIGO.get(codigo)
+
+    for zona in ZONAS:
+        if re.search(rf"\b{re.escape(normalizar(zona['codigo']))}\b", termo_norm):
+            return zona
+    return None
+
+
+def _primeira_zona_nos_documentos(documentos: list[dict]) -> list[str]:
+    """Destaca a zona mencionada mais cedo no texto (a que responde à pergunta)."""
+    for documento in documentos[:2]:
+        texto = normalizar(documento.get("texto", ""))
+        melhor: tuple[int, str] | None = None
+
+        for alias, codigo in _ALIASES_ZONA.items():
+            encontrado = re.search(rf"\b{re.escape(alias)}\b", texto)
+            if encontrado and (melhor is None or encontrado.start() < melhor[0]):
+                melhor = (encontrado.start(), codigo)
+
+        for zona in ZONAS:
+            codigo_n = normalizar(zona["codigo"])
+            encontrado = re.search(rf"\b{re.escape(codigo_n)}\b", texto)
+            if encontrado and (melhor is None or encontrado.start() < melhor[0]):
+                melhor = (encontrado.start(), zona["codigo"])
+
+        if melhor:
+            return [melhor[1]]
+    return []
+
+
+_TERMOS_IGNORADOS_DOC = {
+    "onde", "fica", "ficam", "estao", "esta", "sao", "e", "qual", "quais",
+    "como", "porque", "quando", "posso", "devo", "deve", "fazer", "saber",
+}
+
+
+def _documento_relevante(termo: str, documento: dict) -> bool:
+    """Evita usar documentação que não partilha nenhuma palavra com a pergunta."""
+    termos = {
+        token
+        for token in normalizar(termo).split()
+        if len(token) >= 3 and token not in _TERMOS_IGNORADOS_DOC
+    }
+    if not termos:
+        return True
+    palavras = [
+        palavra
+        for palavra in normalizar(documento.get("texto", "")).split()
+        if len(palavra) >= 3
+    ]
+    return any(
+        tokens_compativeis(termo_doc, palavra)
+        for termo_doc in termos
+        for palavra in palavras
+    )
+
+
+def _artigo_publico(perfil: str, artigo: dict) -> dict:
+    if perfil == "colaborador":
+        return {
+            chave: artigo.get(chave)
+            for chave in (
+                "id_artigo",
+                "codigo_barras",
+                "nome",
+                "marca",
+                "setor",
+                "corredor_rua",
+                "modulo",
+                "prateleira",
+                "loc_simplificada",
+                "stock_linear",
+                "stock_armazem",
+                "preco_pvp",
+                "estado",
+                "atualizado_em",
+            )
+        }
+    return {
+        "nome": artigo.get("nome"),
+        "marca": artigo.get("marca"),
+        "setor": artigo.get("setor"),
+        "loc_simplificada": artigo.get("loc_simplificada"),
+        "preco_pvp": artigo.get("preco_pvp"),
+        "estado": artigo.get("estado"),
+    }
+
+
+def _zona_do_artigo(artigo: dict) -> list[str]:
+    corredor = (artigo.get("corredor_rua") or "").strip()
+    if corredor in POR_CODIGO:
+        return [corredor]
+    alvo = normalizar(corredor)
+    for zona in ZONAS:
+        if alvo and alvo in (normalizar(zona["codigo"]), normalizar(zona["setor"])):
+            return [zona["codigo"]]
+    return []
+
+
+def _resultado_do_artigo(artigo: dict, duvida_preco: bool) -> str:
+    if artigo.get("estado") == "nao_trabalhado":
+        return "nao_encontrado"
+    if duvida_preco:
+        return "duvida_preco"
+    if artigo.get("estado") == "sem_stock":
+        return "sem_stock"
+    return "encontrado"
+
+
+def _resposta_cliente(artigo: dict, duvida_preco: bool) -> str:
+    nome = artigo["nome"]
+    marca = _marca(artigo)
+    estado = artigo.get("estado")
+    local = artigo.get("loc_simplificada") or f"{artigo['setor']}, {artigo['corredor_rua']}"
+
+    if estado == "nao_trabalhado":
+        return (
+            f"O artigo {nome}{marca} não consta no sortido atual da nossa loja. "
+            "Posso sugerir um corredor com produtos semelhantes ou, se preferir, "
+            "falar com um colaborador da secção para confirmar alternativas."
+        )
+
+    if estado == "sem_stock":
+        resposta = (
+            f"O artigo {nome}{marca} faz parte do nosso sortido, mas neste momento "
+            "não temos unidades disponíveis em loja. Pode confirmar com um colaborador "
+            f"da secção ({artigo['setor']}) — pode haver reposição prevista."
+        )
+        if duvida_preco:
+            resposta += (
+                f" O preço registado é {_preco(artigo.get('preco_pvp'))}, mas promoções ativas, "
+                "folhetos ou atualizações recentes podem alterar o valor final; "
+                "confirme num terminal de consulta, na caixa ou com um colaborador."
+            )
+        return resposta
+
+    resposta = f"Encontrei o artigo {nome}{marca}. Está no {local}."
+
+    if artigo.get("stock_linear") == 0 and (artigo.get("stock_armazem") or 0) > 0:
+        resposta += (
+            " As unidades expostas podem estar em reposição; se não encontrar, "
+            "peça apoio a um colaborador da secção."
+        )
+
+    if duvida_preco:
+        resposta += (
+            f" O preço registado é {_preco(artigo.get('preco_pvp'))}, mas promoções ativas, "
+            "folhetos ou atualizações recentes podem alterar o valor final. "
+            "Confirme num terminal de consulta, na caixa ou com um colaborador."
+        )
+
+    resposta += " Posso ajudar em mais alguma coisa?"
+    return resposta
+
+
+def _resposta_colaborador(artigo: dict, duvida_preco: bool) -> str:
+    estado = _ROTULOS_ESTADO.get(artigo.get("estado"), artigo.get("estado"))
+    linhas = [
+        f"Artigo: {artigo['nome']}{_marca(artigo)}",
+        f"ID interno: {artigo['id_artigo']} | EAN: {artigo.get('codigo_barras') or '—'}",
+        (
+            "Localização: "
+            f"{artigo['setor']} · Corredor {artigo['corredor_rua']} · "
+            f"Módulo {artigo.get('modulo') or '—'} · Prateleira {artigo.get('prateleira') or '—'}"
+        ),
+        f"Stock: linear {artigo.get('stock_linear', 0)} un · armazém {artigo.get('stock_armazem', 0)} un",
+        f"Estado: {estado} | PVP: {_preco(artigo.get('preco_pvp'))}",
+    ]
+
+    if artigo.get("estado") == "sem_stock":
+        linhas.append("⚠ Sem unidades em linear — atenção de reposição.")
+    elif artigo.get("estado") == "nao_trabalhado":
+        linhas.append("⚠ Artigo não trabalhado — não consta no sortido atual.")
+    elif (artigo.get("stock_linear") or 0) == 0 and (artigo.get("stock_armazem") or 0) > 0:
+        linhas.append("⚠ Linear a zero mas com stock em armazém — repor.")
+
+    if duvida_preco:
+        linhas.append(
+            f"⚠ Dúvida de preço registada. Validar {_preco(artigo.get('preco_pvp'))} "
+            "no sistema central antes de confirmar ao cliente."
+        )
+
+    return "\n".join(linhas)
+
+
+def _resposta_zona(perfil: str, zona: dict) -> str:
+    if perfil == "colaborador":
+        return (
+            f"Zona: {zona['nome']}\n"
+            f"Código da planta: {zona['codigo']}\n"
+            f"Referência: {zona.get('referencia') or '—'}"
+        )
+    return (
+        f"Segundo a planta da loja: {zona['nome']} — {zona.get('referencia') or ''} "
+        "Se quiser, posso indicar também um produto específico."
+    )
+
+
+def _resposta_documentos_cliente(documentos: list[dict]) -> str:
+    texto = documentos[0]["texto"].strip().replace("**", "")
+    if len(texto) > 700:
+        corte = texto[:700].rsplit(".", 1)[0]
+        texto = (corte or texto[:700]).strip() + "."
+    return (
+        "Segundo a informação da loja:\n\n"
+        f"{texto}\n\n"
+        "Se precisar de mais detalhes, posso indicar o corredor exato ou pode falar com um colaborador."
+    )
+
+
+def _resposta_documentos_colaborador(documentos: list[dict]) -> str:
+    linhas = ["Informação da documentação da loja:"]
+    for documento in documentos[:2]:
+        linhas.append(
+            f"\n[{documento['titulo']} · {documento['fonte']}]\n{documento['texto'].strip()}"
+        )
+    return "\n".join(linhas)
+
+
+_TERMOS_FUNCIONAIS = {
+    "setor", "corredor", "corredores", "zona", "produto", "artigo", "loja",
+    "marca", "tipo", "onde", "qual", "quais", "que", "mais", "coisa", "secao",
+}
+
+
+def _palavra_conhecida(palavra: str, vocabulario: frozenset[str]) -> bool:
+    """Verifica se a palavra existe no catálogo (tolerando apenas plurais).
+
+    Mais estrito do que `tokens_compativeis`: não usa semelhança difusa, para
+    que uma marca desconhecida (ex.: "noval" vs "nova") não passe por engano.
+    """
+    return any(
+        palavra == existente or radicais(palavra) & radicais(existente)
+        for existente in vocabulario
+    )
+
+
+def _artigo_unico_por_termo(
+    db_path: Path | str, resultados: list[dict], alvo: str
+) -> tuple[dict | None, set[str]]:
+    """Identifica o artigo mais próximo de um termo conhecido.
+
+    Serve para perguntas como "cafe sical" (o café existe, a marca não) ou
+    "setor do cafe" (a que corredor pertence). Devolve o artigo e as palavras
+    que não existem em nenhum nome/marca do catálogo (provável marca em falta).
+    Quando há vários artigos compatíveis, escolhe o de melhor pontuação e nome
+    mais curto (o mais genérico), em vez de desistir.
+    """
+    palavras = tokens_relevantes(alvo) - _TERMOS_FUNCIONAIS
+    if not palavras:
+        return None, set()
+
+    vocabulario = vocabulario_catalogo(str(db_path))
+    conhecidas = {
+        palavra
+        for palavra in palavras
+        if _palavra_conhecida(palavra, vocabulario)
+    }
+    desconhecidas = {
+        palavra for palavra in palavras - conhecidas if palavra.isalpha()
+    }
+    if not conhecidas:
+        return None, set()
+
+    nucleo = []
+    for artigo in resultados:
+        palavras_artigo = tokens_relevantes(
+            f"{artigo['nome']} {artigo.get('marca') or ''}"
+        )
+        if any(
+            tokens_compativeis(palavra, candidata)
+            for palavra in conhecidas
+            for candidata in palavras_artigo
+        ):
+            nucleo.append(artigo)
+
+    candidatos = [artigo for artigo in nucleo if float(artigo.get("score") or 0) >= 55]
+    if not candidatos:
+        return None, set()
+
+    def prioridade(artigo: dict) -> tuple:
+        palavras_artigo = tokens_relevantes(
+            f"{artigo['nome']} {artigo.get('marca') or ''}"
+        )
+        cobertas = sum(
+            1
+            for palavra in conhecidas
+            if any(tokens_compativeis(palavra, candidata) for candidata in palavras_artigo)
+        )
+        return (
+            cobertas,
+            round(float(artigo.get("score") or 0) - (3.5 if artigo["id_artigo"].startswith("FORN") else 0.0), 1),
+            not artigo["id_artigo"].startswith("FORN"),
+            -len(tokens_relevantes(artigo["nome"])),
+            -len(artigo["nome"]),
+        )
+
+    return max(candidatos, key=prioridade), desconhecidas
+
+
+def _resposta_marca_em_falta(
+    perfil: str, artigo: dict, marcas: set[str], duvida_preco: bool
+) -> str:
+    lista = ", ".join(sorted(marca.capitalize() for marca in marcas))
+    local = artigo.get("loc_simplificada") or f"{artigo['setor']}, {artigo['corredor_rua']}"
+    nome = f"{artigo['nome']}{_marca(artigo)}"
+
+    if perfil == "colaborador":
+        aviso = (
+            f"⚠ Marca «{lista}» não consta no catálogo — artigo alternativo mais próximo."
+        )
+        return f"{aviso}\n{_resposta_colaborador(artigo, duvida_preco)}"
+
+    resposta = (
+        f"Não tenho a marca «{lista}» no catálogo. O artigo mais próximo é "
+        f"{nome}, no {local}."
+    )
+    if artigo.get("estado") == "sem_stock":
+        resposta += " Neste momento está sem unidades disponíveis em loja."
+    if duvida_preco:
+        resposta += (
+            f" O preço registado é {_preco(artigo.get('preco_pvp'))}, mas promoções "
+            "ativas ou atualizações recentes podem alterar o valor; confirme na caixa "
+            "ou com um colaborador."
+        )
+    else:
+        resposta += (
+            " Se procura outra marca ou variedade, posso indicar o corredor ou "
+            "chamar um colaborador da secção."
+        )
+    return resposta
+
+
+def _sugestoes_alternativas(resultados: list[dict], termo: str) -> list[dict]:
+    palavras_pergunta = tokens_relevantes(termo)
+    sugestoes = []
+    for artigo in resultados:
+        score = float(artigo.get("score") or 0)
+        if not 55 <= score < LIMIAR_ARTIGO:
+            continue
+        palavras_artigo = tokens_relevantes(f"{artigo['nome']} {artigo.get('marca') or ''}")
+        if not (palavras_pergunta & palavras_artigo):
+            continue
+        sugestoes.append(
+            {
+                "nome": artigo["nome"],
+                "marca": artigo.get("marca"),
+                "loc_simplificada": artigo["loc_simplificada"],
+                "score": artigo.get("score"),
+            }
+        )
+    return sugestoes[:3]
+
+
+def _sem_resultado(perfil: str, termo: str, alternativas: list[dict]) -> str:
+    if perfil == "cliente":
+        resposta = (
+            f"Não encontrei \"{termo}\" no catálogo da loja. "
+            "Pode indicar-me o nome exato do produto ou a marca?"
+        )
+        if alternativas:
+            nomes = ", ".join(alternativa["nome"] for alternativa in alternativas)
+            resposta += f" Temos artigos semelhantes: {nomes}."
+        resposta += " Se preferir, posso sugerir o setor mais próximo ou um colaborador pode ajudar."
+        return resposta
+
+    resposta = f"Sem correspondência para \"{termo}\" no catálogo nem na documentação."
+    if alternativas:
+        linhas = [
+            f"- {alternativa['nome']} ({alternativa.get('marca') or 'sem marca'}) — "
+            f"{alternativa['loc_simplificada']} (score {alternativa.get('score')})"
+            for alternativa in alternativas
+        ]
+        resposta += "\nSugestões por similaridade:\n" + "\n".join(linhas)
+    resposta += "\nRecomendo validação manual ou pesquisa por EAN."
+    return resposta
+
+
+async def responder(
+    perfil: str,
+    mensagem: str,
+    db_path: Path | str,
+    rag: RagStore,
+    llm: OllamaClient,
+) -> dict:
+    """Executa a cascata de pesquisa e devolve a resposta estruturada."""
+    perfil = "colaborador" if perfil == "colaborador" else "cliente"
+    termo = (mensagem or "").strip()
+    termo_norm = normalizar(termo)
+    alvo_busca = _limpar_consulta(termo)
+    duvida_preco = bool(INTENCAO_PRECO.search(termo_norm))
+    pergunta_espacial = bool(INTENCAO_ESPACIAL.search(termo_norm))
+    codigo = extrair_codigo(termo)
+    origem = "codigo_barras" if codigo else "texto"
+
+    # O cliente chama o assistente pelo nome ("rui", "olá rui", "rui existem...",
+    # "bom dia Rui", etc.). Se a consulta for apenas saudação + nome do Rui,
+    # identificar o Rui em vez de pesquisar um produto chamado "rui".
+    _SAUDACOES = {"ola", "ola", "oi", "bom", "dia", "boa", "tarde", "noite", "rui"}
+    if not codigo and termo_norm and all(
+        palavra in _SAUDACOES for palavra in termo_norm.split()
+    ):
+        resposta = (
+            "Olá! Sou o Rui, o assistente da loja. "
+            "Diga-me o que procura — nome do produto, marca ou código de barras — "
+            "e digo-lhe onde fica."
+            if perfil == "cliente"
+            else "Olá! Sou o Rui, o assistente da loja. Em que posso ajudar nesta pesquisa?"
+        )
+        setor = None
+        id_artigo = None
+        registar_log(db_path, perfil, termo, origem, setor, "encontrado", id_artigo)
+        return {
+            "resposta": resposta,
+            "resultado": "encontrado",
+            "perfil": perfil,
+            "origem": origem,
+            "artigo": None,
+            "zonas": [],
+            "fontes": [],
+            "alternativas": [],
+            "usa_llm": False,
+        }
+
+    artigo: dict | None = None
+    documentos: list[dict] = []
+    alternativas: list[dict] = []
+    zonas: list[str] = []
+    usa_llm = False
+    respondeu_documentos = False
+    zona_alvo = _zona_da_pergunta(termo_norm)
+
+    # ------------------------- Passo 1 — código ------------------------- #
+    if codigo:
+        artigo = buscar_por_codigo(db_path, codigo)
+        if artigo:
+            zonas = _zona_do_artigo(artigo)
+            resposta = (
+                _resposta_colaborador(artigo, duvida_preco)
+                if perfil == "colaborador"
+                else _resposta_cliente(artigo, duvida_preco)
+            )
+        else:
+            resposta = (
+                f"Não encontrei o código {codigo} no catálogo. "
+                + (
+                    "Verifique se o código está completo ou pesquise pelo nome do produto."
+                    if perfil == "cliente"
+                    else "Validar EAN no sistema central ou pesquisar por nome/marca."
+                )
+            )
+
+    else:
+        # ---------------- Passo 2 — catálogo estruturado ---------------- #
+        resultados = buscar_texto(db_path, alvo_busca, limite=6)
+        melhor = resultados[0] if resultados else None
+        artigo_forte = (
+            melhor if melhor and float(melhor.get("score", 0)) >= LIMIAR_ARTIGO else None
+        )
+        artigo_aproximado, marcas_em_falta = _artigo_unico_por_termo(
+            db_path, resultados, alvo_busca
+        )
+
+        # ---------------- Passo 3 — documentação (RAG) ------------------ #
+        # Só entra documentação com pontuação mínima E que partilhe palavras
+        # com a pergunta (evita respostas de um bloco não relacionado).
+        documentos = [
+            documento
+            for documento in rag.consultar(termo, k=4)
+            if documento["score"] >= LIMIAR_DOCUMENTO
+            and _documento_relevante(termo, documento)
+        ]
+        doc_forte = documentos[0] if documentos else None
+
+        zona_exata = bool(
+            zona_alvo
+            and (
+                termo_norm == normalizar(zona_alvo["codigo"])
+                or termo_norm == normalizar(zona_alvo["setor"])
+                or termo_norm in _ALIASES_ZONA
+            )
+        )
+
+        # Perguntas sobre a planta respondem-se diretamente com a zona.
+        if zona_alvo and (zona_exata or pergunta_espacial) and (
+            not artigo_forte or float(artigo_forte["score"]) < 95
+        ):
+            resposta = _resposta_zona(perfil, zona_alvo)
+            zonas = [zona_alvo["codigo"]]
+            documentos = []
+
+        # Artigo identificado com confiança: a localização é a resposta certa,
+        # mesmo que a pergunta comece por "onde fica…".
+        elif artigo_forte and not INTENCAO_CONCEITUAL.search(termo_norm):
+            # ---------------- Passo 4 — resposta do artigo ---------------- #
+            artigo = artigo_forte
+            zonas = _zona_do_artigo(artigo)
+            documentos = []
+            resposta = (
+                _resposta_colaborador(artigo, duvida_preco)
+                if perfil == "colaborador"
+                else _resposta_cliente(artigo, duvida_preco)
+            )
+
+        # Termo conhecido com um único artigo possível (ex.: marca que não
+        # temos, ou "setor do café"): responder com esse artigo/corredor em
+        # vez de despejar a documentação do setor inteiro.
+        elif artigo_aproximado:
+            artigo = artigo_aproximado
+            zonas = _zona_do_artigo(artigo)
+            documentos = []
+            if marcas_em_falta:
+                resposta = _resposta_marca_em_falta(
+                    perfil, artigo, marcas_em_falta, duvida_preco
+                )
+            else:
+                resposta = (
+                    _resposta_colaborador(artigo, duvida_preco)
+                    if perfil == "colaborador"
+                    else _resposta_cliente(artigo, duvida_preco)
+                )
+
+        elif doc_forte and (
+            pergunta_espacial
+            or INTENCAO_CONCEITUAL.search(termo_norm)
+            or float(doc_forte["score"]) >= 0.28
+        ):
+            documentos = documentos[:2]
+            zonas = _primeira_zona_nos_documentos(documentos) if pergunta_espacial else []
+            respondeu_documentos = True
+
+            texto_llm = await llm.gerar(perfil, termo, [], documentos)
+            if texto_llm:
+                resposta = texto_llm
+                usa_llm = True
+            else:
+                resposta = (
+                    _resposta_documentos_colaborador(documentos)
+                    if perfil == "colaborador"
+                    else _resposta_documentos_cliente(documentos)
+                )
+
+        elif artigo_forte:
+            # ---------------- Passo 4 — resposta do artigo ---------------- #
+            artigo = artigo_forte
+            zonas = _zona_do_artigo(artigo)
+            documentos = []
+            resposta = (
+                _resposta_colaborador(artigo, duvida_preco)
+                if perfil == "colaborador"
+                else _resposta_cliente(artigo, duvida_preco)
+            )
+
+        else:
+            alternativas = _sugestoes_alternativas(resultados, alvo_busca)
+            resposta = _sem_resultado(perfil, alvo_busca or termo, alternativas)
+            documentos = []
+
+    # ------------------------------ Logs ------------------------------- #
+    if artigo:
+        resultado = _resultado_do_artigo(artigo, duvida_preco)
+        setor = artigo.get("setor")
+        id_artigo = artigo.get("id_artigo")
+    elif zonas:
+        resultado = "encontrado"
+        setor = POR_CODIGO.get(zonas[0], {}).get("setor")
+        id_artigo = None
+    elif respondeu_documentos:
+        resultado = "encontrado"
+        setor = None
+        id_artigo = None
+    else:
+        resultado = "nao_encontrado"
+        setor = None
+        id_artigo = None
+
+    registar_log(db_path, perfil, termo, origem, setor, resultado, id_artigo)
+
+    return {
+        "resposta": resposta,
+        "resultado": resultado,
+        "perfil": perfil,
+        "origem": origem,
+        "artigo": _artigo_publico(perfil, artigo) if artigo else None,
+        "zonas": zonas,
+        "fontes": list(
+            {
+                (documento["fonte"], documento["titulo"]): {
+                    "fonte": documento["fonte"],
+                    "titulo": documento["titulo"],
+                    "score": documento["score"],
+                }
+                for documento in documentos[:3]
+            }.values()
+        ),
+        "alternativas": alternativas,
+        "usa_llm": usa_llm,
+    }
