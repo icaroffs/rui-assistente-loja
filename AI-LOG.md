@@ -1,0 +1,71 @@
+# AI-LOG — Diário de interação com IA
+
+Projeto: Rui — Assistente de Localização de Produtos  
+Curso: UC00623 · Programar com sistemas de Inteligência Artificial  
+Ferramenta de IA usada: OpenCode (agente de programação com modelos Nemotron / DeepSeek)
+
+---
+
+## Ferramenta e utilização
+
+Utilizei o OpenCode como assistente de programação ao longo de todo o projeto. A IA foi usada para:
+- Implementar a cascata de pesquisa (código de barras → SQLite → RapidFuzz → RAG/FAISS → Ollama)
+- Criar o frontend mobile-first (HTML/CSS/JS puro, sem CDN)
+- Implementar a planta interativa em SVG com destaque pulsante
+- Implementar perfis RBAC (cliente / colaborador com PIN)
+- Adicionar suporte a PWA (manifest, service worker, ícones)
+- Adicionar histórico de pesquisas do cliente (localStorage)
+- Expandir o dicionário de sinónimos (biscoito/bolacha, cao/racao, gato/gatos, pet/cao)
+- Corrigir o layout (efeito branco no fundo do chat)
+
+---
+
+## Prompts significativos
+
+### Prompt 1 — Interface móvel com personagem Rui e tema verde
+**O que escrevi:** "vamos adicionar ele a nossa interface, junto com uma interface mais limpa usando mais a cor verde predominante para o cliente" (acompanhado de duas imagens de referência do personagem Rui e de um mockup de app móvel)
+
+**O que esperava:** Substituir o logotipo "R" por uma imagem do personagem Rui, mudar a paleta de azul para verde predominante no perfil cliente, manter todas as funcionalidades (pesquisa, planta, PIN, scanner, logs).
+
+**O que obtive:** Avatar do Rui na barra superior e nas respostas do bot, hero com o Rui na tela de boas-vindas, favicon, tema verde em bolhas do utilizador, botão Enviar, pills, chips, links de zona, cartões de artigos. Layout mantido sem overflow.
+
+---
+
+### Prompt 2 — PWA (Progressive Web App)
+**O que escrevi:** "vamos ao pwa"
+
+**O que esperava:** Tornar a aplicação instalável no telemóvel (ícone no ecrã inicial, abertura sem barra de endereços, funcionamento parcial offline).
+
+**O que obtive:** `manifest.json` com nome, ícones 192×192 e 512×512, atalhos; `sw.js` com cache-first para assets estáticos e rede-first para a API; rotas no backend para servir `/manifest.json`, `/sw.js`, `/icon-192.png`, `/icon-512.png`; meta tags PWA no `index.html`; registo do Service Worker no frontend. Validado em Chrome headless (recursos servidos com status 200, sem erros).
+
+---
+
+### Prompt 3 — Histórico de pesquisas do cliente
+**O que escrevi:** "sim vamos ao historico de pesquisas"
+
+**O que esperava:** O cliente pudesse ver e reaceder rapidamente às últimas pesquisas feitas.
+
+**O que obtive:** Secção "Pesquisas recentes" fora da tela de boas-vindas (visível sempre para o cliente), guardada em `localStorage` (chave `rui_pesquisas_recentes`), máximo 6 entradas, sem duplicados, mais recente primeiro. Clicar num chip reenvia a pesquisa. Persiste após recarregar a página.
+
+---
+
+## Iteração de correção
+
+**Problema:** Após adicionar o Rui e o tema verde, o ecrã ficava com um efeito branco no fundo da página quando havia pouco conteúdo. A área de `.app` usava `background: rgba(255,255,255,0.55)` (semi-transparente), deixando transparecer o gradiente do `body`, e `.chat` não tinha `min-height: 0`, impedindo o grid de preencher o espaço.
+
+**Correção:** Alterei `.app` para `background: #ffffff` (branco sólido) e adicionei `min-height: 0` a `.chat`. Validei com Playwright (viewport 430×900): `appH = 900`, `chatH = 773`, overflow 0, sem erros de consola.
+
+---
+
+## Reflexão
+
+A IA ajudou mais na geração de código repetitivo e na estruturação de funcionalidades novas (PWA, histórico, tema). Conseguia produzir esboços funcionais rapidamente, que depois testei e ajustei. Tive de intervir sobretudo em detalhes de integração (ex.: mover o histórico de pesquisas para fora da tela de boas-vindas porque era removida ao iniciar uma pesquisa, ajustar a deteção do nome "rui" para funcionar com saudações como "olá rui", corrigir o layout do fundo). No geral, a IA acelerou muito o desenvolvimento, mas foi necessário compreender e explicar cada parte do código para consegui-lo corrigir e validar.
+
+---
+
+## Validação executada
+
+- Teste móvel (Playwright, Chrome headless, 430×900): 5 chips iniciais, 1 zona ativa na planta, pesquisa de azeite OK, stocks ocultos para cliente e visíveis para colaborador, sem overflow, sem erros de consola
+- Teste da PWA: `/manifest.json`, `/sw.js`, `/icon-192.png`, `/icon-512.png` servidos com status 200 e content-types corretos
+- Teste de sinónimos: "cao" → Ração Cão Adulto (NA5), "racao" → mesmo artigo, "biscoito" ↔ "bolacha" → Bolachas Maria (A3)
+- Teste de saudações: "rui", "olá rui", "bom dia Rui" → apresentação do assistente
