@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f8a4f">
+  <title>Rui — Assistente de loja</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" type="image/png" href="/static/rui-favicon.png">
+  <link rel="apple-touch-icon" href="/static/rui-favicon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Rui">
+  <meta name="application-name" content="Rui — Assistente de Loja">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo"><img src="/static/rui-avatar.png" alt=""></div>
+        <div class="brand-text">
+          <strong>Rui</strong>
+          <span class="brand-sub"><i id="status" class="status" title="A verificar servidor local…"></i> <span class="brand-texto">Assistente de loja</span></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-planta" class="pill ghost" type="button" title="Ver planta da loja">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 2.2 6 2v11.6l-6-2V6.2Z"/></svg>
+          <span>Planta</span>
+        </button>
+        <button id="btn-perfil" class="pill perfil-cliente" type="button" title="Mudar de perfil">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
+          <span>Cliente</span>
+        </button>
+        <button id="btn-logs" class="pill ghost hidden" type="button" title="Painel de logs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-2H4v2ZM6 16h3V8H6v8Zm4.5 0h3V4h-3v12ZM15 16h3v-6h-3v6Z"/></svg>
+          <span>Logs</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="chat" class="chat" aria-live="polite">
+      <section class="boas-vindas" id="boas-vindas">
+        <div class="hero-halo">
+          <img class="hero-avatar" src="/static/rui-hero.png" alt="Rui, assistente de loja">
+        </div>
+        <h1>Olá, sou o <span>Rui</span>.</h1>
+        <p>Encontro qualquer produto da loja e mostro-lhe o corredor certo. Escreva o nome, a marca ou leia o código de barras.</p>
+
+        <div class="chips" id="chips">
+          <button type="button" data-msg="Onde ficam as caixas?">Onde ficam as caixas?</button>
+          <button type="button" data-msg="Leite meio-gordo">Leite meio-gordo</button>
+          <button type="button" data-msg="Vinho tinto">Vinho tinto</button>
+          <button type="button" data-msg="Peixaria">Peixaria</button>
+          <button type="button" data-msg="5600000000014">Ler EAN 5600000000014</button>
+        </div>
+
+        <p class="aviso">Funciona apenas na rede interna da loja. Nenhum dado sai da loja.</p>
+      </section>
+
+      <section class="pesquisas-recentes" id="pesquisas-recentes" aria-label="Pesquisas recentes">
+        <div class="chips-label">Pesquisas recentes</div>
+        <div class="chips" id="chips-recentes"></div>
+      </section>
+    </main>
+
+    <footer class="composer">
+      <button id="btn-scan" class="icon-btn" type="button" title="Ler código de barras">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v2H6v3H4V4Zm11 0h5v5h-2V6h-3V4ZM6 15v3h3v2H4v-5h2Zm12 0h2v5h-5v-2h3v-3ZM3 11h18v2H3v-2Z"/></svg>
+        <span class="sr-only">Ler código de barras</span>
+      </button>
+      <input id="entrada" type="text" autocomplete="off" enterkeyhint="send" maxlength="300"
+             placeholder="Escreva o produto, a marca ou o código…" aria-label="Mensagem">
+      <button id="btn-enviar" class="send" type="button" title="Enviar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5 3 10l13 2-13 2v6.5Z"/></svg>
+        <span class="sr-only">Enviar</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Modal PIN -->
+  <div class="modal" id="modal-pin" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pin-titulo">
+    <div class="modal-card small">
+      <h2 id="pin-titulo">Acesso colaborador</h2>
+      <p class="modal-sub">Introduza o PIN de turno para desbloquear stocks, localização técnica e logs.</p>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20"
+             placeholder="PIN de turno" aria-label="PIN de turno">
+      <p id="pin-erro" class="erro" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="ghost" data-fechar>Cancelar</button>
+        <button id="btn-entrar" type="button" class="primary">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal planta -->
+  <div class="modal" id="modal-planta" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="planta-titulo">
+    <div class="modal-card wide">
+      <header class="modal-head">
+        <h2 id="planta-titulo">Planta da loja</h2>
+        <button type="button" class="close" data-fechar aria-label="Fechar">×</button>
+      </header>
+      <div class="mapa-wrap" id="mapa-wrap">
+        <img id="mapa-img" alt="Planta da loja">
+        <div id="mapa-overlay"></div>
+      </div>
+      <div class="mapa-info" id="mapa-info">Selecione uma zona ou pesquise um produto para ver o destaque.</div>
+      <div class="legenda" id="legenda"></div>
+    </div>
+  </div>
+
+  <!-- Modal logs -->
+  <div class="modal" id="modal-logs" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="logs-titulo">
+    <div class="modal-card wide">
+      <header class="modal-head">
+        <h2 id="logs-titulo">Inteligência operacional</h2>
+        <div class="modal-head-actions">
+          <button id="btn-exportar" type="button" class="primary small">Exportar CSV</button>
+          <button type="button" class="close" data-fechar aria-label="Fechar">×</button>
+        </div>
+      </header>
+      <div id="logs-conteudo" class="logs-conteudo">
+        <p class="modal-sub">A carregar logs…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal scanner -->
+  <div class="modal" id="modal-scan" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="scan-titulo">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h2 id="scan-titulo">Ler código de barras</h2>
+        <button type="button" class="close" data-fechar aria-label="Fechar">×</button>
+      </header>
+      <div class="scanner">
+        <video id="video-scan" playsinline muted></video>
+        <div class="scan-frame" aria-hidden="true"></div>
+      </div>
+      <p id="scan-estado" class="modal-sub">A preparar a câmara…</p>
+      <div class="scan-fallback">
+        <label for="scan-manual">Ou introduza o código:</label>
+        <div class="row">
+          <input id="scan-manual" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Ex.: 5600000000014">
+          <button id="btn-scan-manual" type="button" class="primary">Procurar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    // Regista o Service Worker da PWA (apenas em contexto seguro / localhost).
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" })
+          .then((registo) => {
+            if (registo.installing) {
+              console.log("[SW] A instalar…");
+            } else if (registo.waiting) {
+              console.log("[SW] Aguardando ativação.");
+            } else if (registo.active) {
+              console.log("[SW] Ativo.");
+            }
+          })
+          .catch((erro) => console.log("[SW] Falha ao registar:", erro));
+      });
+    }
+  </script>
+</body>
+</html>

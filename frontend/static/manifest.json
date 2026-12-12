@@ -1,0 +1,44 @@
+{
+  "name": "Rui — Assistente de Loja",
+  "short_name": "Rui",
+  "description": "Assistente de localização de produtos da loja (IA + RAG, 100% local).",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f7f3",
+  "theme_color": "#1f8a4f",
+  "lang": "pt-PT",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/rui-favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["shopping", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Onde ficam as caixas?",
+      "short_name": "Caixas",
+      "url": "/?msg=Onde%20ficam%20as%20caixas%3F",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ler código de barras",
+      "short_name": "EAN",
+      "url": "/?scan=1",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

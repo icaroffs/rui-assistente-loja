@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <rect width="1000" height="700" fill="#f8fafc"/>
+  <rect x="20" y="28" width="960" height="664" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+
+  <text x="40" y="18" font-size="15" font-weight="700" fill="#0f172a">Planta da Loja — piso de vendas</text>
+  <text x="960" y="18" text-anchor="end" font-size="11" fill="#64748b">Rui · Assistente de Localização</text>
+
+  <!-- LEGENDA -->
+  <g font-size="11.5" fill="#334155">
+    <rect x="40" y="151" width="12" height="12" rx="3" fill="#7b1fa2"/>
+    <text x="58" y="161">Garrafeira</text>
+    <rect x="150" y="151" width="12" height="12" rx="3" fill="#1976d2"/>
+    <text x="168" y="161">Alimentar</text>
+    <rect x="260" y="151" width="12" height="12" rx="3" fill="#f57c00"/>
+    <text x="278" y="161">Não Alimentar</text>
+    <rect x="410" y="151" width="12" height="12" rx="3" fill="#c2185b"/>
+    <text x="428" y="161">Charcutaria</text>
+    <rect x="540" y="151" width="12" height="12" rx="3" fill="#0288d1"/>
+    <text x="558" y="161">Congelados</text>
+    <rect x="660" y="151" width="12" height="12" rx="3" fill="#2e7d32"/>
+    <text x="678" y="161">Frescos</text>
+    <rect x="780" y="151" width="12" height="12" rx="3" fill="#607d8b"/>
+    <text x="798" y="161">Áreas de apoio</text>
+  </g>
+
+  <!-- CORREDORES DE CIRCULAÇÃO -->
+  <g stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 9" fill="none" opacity="0.75">
+    <path d="M270 630 V178"/>
+    <path d="M630 630 V178"/>
+    <path d="M60 615 H940"/>
+  </g>
+
+  <!-- ===== ZONA DE APOIO: TOPO ===== -->
+  <g>
+    <rect x="40" y="40" width="200" height="60" rx="9" fill="#607d8b" fill-opacity="0.16" stroke="#607d8b" stroke-width="1.6"/>
+    <text x="140" y="65" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#37474f">Armazém Principal</text>
+    <text x="140" y="83" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="#546e7a">acesso restrito</text>
+  </g>
+  <g>
+    <rect x="250" y="40" width="190" height="60" rx="9" fill="#607d8b" fill-opacity="0.16" stroke="#607d8b" stroke-width="1.6"/>
+    <text x="345" y="65" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="#37474f">Receção de Encomendas</text>
+    <text x="345" y="83" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="#546e7a">/ Cargas</text>
+  </g>
+
+  <!-- CHARCUTARIA -->
+  <g>
+    <rect x="460" y="40" width="110" height="90" rx="9" fill="#c2185b" fill-opacity="0.16" stroke="#c2185b" stroke-width="1.6"/>
+    <text x="515" y="76" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="700" fill="#880e4f">CH1</text>
+    <text x="515" y="97" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="#ad1457">Charcutaria</text>
+  </g>
+  <g>
+    <rect x="580" y="40" width="110" height="90" rx="9" fill="#c2185b" fill-opacity="0.16" stroke="#c2185b" stroke-width="1.6"/>
+    <text x="635" y="76" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="700" fill="#880e4f">CH2</text>
+    <text x="635" y="97" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="#ad1457">Charcutaria</text>
+  </g>
+  <g>
+    <rect x="700" y="40" width="110" height="90" rx="9" fill="#c2185b" fill-opacity="0.16" stroke="#c2185b" stroke-width="1.6"/>
+    <text x="755" y="76" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="700" fill="#880e4f">CH3</text>
+    <text x="755" y="97" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="#ad1457">Charcutaria</text>
+  </g>
+
+  <!-- ATENDIMENTO -->
+  <g>
+    <rect x="820" y="40" width="140" height="90" rx="9" fill="#607d8b" fill-opacity="0.16" stroke="#607d8b" stroke-width="1.6"/>
+    <text x="890" y="78" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="700" fill="#37474f">Atendimento</text>
+    <text x="890" y="95" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="#546e7a">ao cliente</text>
+  </g>
+
+  <!-- GARRAFEIRA -->
+  <g fill="#7b1fa2">
+    <rect x="40" y="180" width="200" height="45" rx="8" fill-opacity="0.16" stroke="#7b1fa2" stroke-width="1.6"/>
+    <text x="140" y="196" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700">G1</text>
+    <text x="140" y="211" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#6a1b9a">Vinhos tranquilos</text>
+
+    <rect x="40" y="245" width="200" height="45" rx="8" fill-opacity="0.16" stroke="#7b1fa2" stroke-width="1.6"/>
+    <text x="140" y="261" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700">G2</text>
+    <text x="140" y="276" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#6a1b9a">Espumantes e rosés</text>
+
+    <rect x="40" y="310" width="200" height="45" rx="8" fill-opacity="0.16" stroke="#7b1fa2" stroke-width="1.6"/>
+    <text x="140" y="326" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700">G3</text>
+    <text x="140" y="341" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#6a1b9a">Destilados</text>
+
+    <rect x="40" y="375" width="200" height="45" rx="8" fill-opacity="0.16" stroke="#7b1fa2" stroke-width="1.6"/>
+    <text x="140" y="391" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700">G4</text>
+    <text x="140" y="406" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#6a1b9a">Licores e aguardentes</text>
+  </g>
+
+  <!-- ALIMENTAR -->
+  <g fill="#1976d2">
+    <rect x="300" y="180" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#1976d2" stroke-width="1.5"/>
+    <text x="450" y="194" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">A1</text>
+    <text x="450" y="208" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#1565c0">Arroz · massas · azeite · óleos</text>
+
+    <rect x="300" y="226" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#1976d2" stroke-width="1.5"/>
+    <text x="450" y="240" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">A2</text>
+    <text x="450" y="254" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#1565c0">Conservas · salsichas · leguminosas</text>
+
+    <rect x="300" y="272" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#1976d2" stroke-width="1.5"/>
+    <text x="450" y="286" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">A3</text>
+    <text x="450" y="300" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#1565c0">Cereais · bolachas · café · chá</text>
+
+    <rect x="300" y="318" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#1976d2" stroke-width="1.5"/>
+    <text x="450" y="332" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">A4</text>
+    <text x="450" y="346" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#1565c0">Leite · iogurtes · manteiga · ovos</text>
+
+    <rect x="300" y="364" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#1976d2" stroke-width="1.5"/>
+    <text x="450" y="378" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">A5</text>
+    <text x="450" y="392" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#1565c0">Açúcar · farinha · sal · mel</text>
+
+    <rect x="300" y="410" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#1976d2" stroke-width="1.5"/>
+    <text x="450" y="424" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">A6</text>
+    <text x="450" y="438" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#1565c0">Águas · sumos · refrigerantes · cerveja</text>
+  </g>
+
+  <!-- NÃO ALIMENTAR -->
+  <g fill="#f57c00">
+    <rect x="660" y="180" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#f57c00" stroke-width="1.5"/>
+    <text x="810" y="194" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">NA1</text>
+    <text x="810" y="208" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#e65100">Detergentes · limpeza</text>
+
+    <rect x="660" y="226" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#f57c00" stroke-width="1.5"/>
+    <text x="810" y="240" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">NA2</text>
+    <text x="810" y="254" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#e65100">Papel · sacos · higiene doméstica</text>
+
+    <rect x="660" y="272" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#f57c00" stroke-width="1.5"/>
+    <text x="810" y="286" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">NA3</text>
+    <text x="810" y="300" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#e65100">Higiene pessoal</text>
+
+    <rect x="660" y="318" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#f57c00" stroke-width="1.5"/>
+    <text x="810" y="332" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">NA4</text>
+    <text x="810" y="346" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#e65100">Bricolage · iluminação</text>
+
+    <rect x="660" y="364" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#f57c00" stroke-width="1.5"/>
+    <text x="810" y="378" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">NA5</text>
+    <text x="810" y="392" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#e65100">Animais de companhia</text>
+
+    <rect x="660" y="410" width="300" height="38" rx="7" fill-opacity="0.14" stroke="#f57c00" stroke-width="1.5"/>
+    <text x="810" y="424" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700">NA6</text>
+    <text x="810" y="438" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#e65100">Papelaria · bebé</text>
+  </g>
+
+  <!-- CONGELADOS -->
+  <g fill="#0288d1">
+    <rect x="660" y="490" width="140" height="70" rx="9" fill-opacity="0.16" stroke="#0288d1" stroke-width="1.6"/>
+    <text x="730" y="517" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700">C1</text>
+    <text x="730" y="536" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#01579b">Congelados salgados</text>
+
+    <rect x="810" y="490" width="140" height="70" rx="9" fill-opacity="0.16" stroke="#0288d1" stroke-width="1.6"/>
+    <text x="880" y="517" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700">C2</text>
+    <text x="880" y="536" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#01579b">Gelados · pescado</text>
+  </g>
+
+  <!-- FRESCOS -->
+  <g fill="#2e7d32">
+    <rect x="40" y="480" width="180" height="120" rx="10" fill-opacity="0.13" stroke="#2e7d32" stroke-width="1.7"/>
+    <text x="130" y="530" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700">Padaria &amp;</text>
+    <text x="130" y="550" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700">Pastelaria</text>
+    <text x="130" y="572" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#1b5e20">espaço aberto de frescos</text>
+
+    <rect x="240" y="480" width="180" height="120" rx="10" fill-opacity="0.13" stroke="#2e7d32" stroke-width="1.7"/>
+    <text x="330" y="530" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700">Frutaria &amp;</text>
+    <text x="330" y="550" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700">Legumes</text>
+    <text x="330" y="572" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#1b5e20">espaço aberto de frescos</text>
+
+    <rect x="440" y="480" width="180" height="120" rx="10" fill-opacity="0.13" stroke="#2e7d32" stroke-width="1.7"/>
+    <text x="530" y="534" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="700">Peixaria</text>
+    <text x="530" y="556" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#1b5e20">espaço aberto de frescos</text>
+  </g>
+
+  <!-- APOIO: FRENTE -->
+  <g fill="#607d8b">
+    <rect x="200" y="640" width="140" height="50" rx="9" fill-opacity="0.16" stroke="#607d8b" stroke-width="1.6"/>
+    <text x="270" y="666" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="#37474f">Entrada</text>
+
+    <rect x="440" y="630" width="200" height="60" rx="9" fill-opacity="0.16" stroke="#607d8b" stroke-width="1.6"/>
+    <text x="540" y="655" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="700" fill="#37474f">Caixas</text>
+    <text x="540" y="673" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#546e7a">linhas de pagamento</text>
+
+    <rect x="700" y="640" width="140" height="50" rx="9" fill-opacity="0.16" stroke="#607d8b" stroke-width="1.6"/>
+    <text x="770" y="666" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="#37474f">Saída</text>
+  </g>
+
+  <!-- SETAS DE ENTRADA / SAÍDA -->
+  <g stroke="#607d8b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 702 V686 M242 694 L250 686 L258 694"/>
+    <path d="M790 702 V686 M782 694 L790 686 L798 694"/>
+  </g>
+</svg>
