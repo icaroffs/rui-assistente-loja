@@ -518,6 +518,107 @@ def _sem_resultado(perfil: str, termo: str, alternativas: list[dict]) -> str:
     return resposta
 
 
+def _termo_eh_categoria(alvo: str, artigo: dict) -> bool:
+    """Deteta se a pesquisa parece ser uma categoria genérica (ex.: 'fraldas descartáveis')
+    em vez de um produto específico."""
+    palavras = tokens_relevantes(alvo)
+    if len(palavras) < 2:
+        return False
+
+    nome_artigo = tokens_relevantes(f"{artigo.get('nome', '')} {artigo.get('marca') or ''}")
+
+    # Se todas as palavras da pesquisa estão no nome do artigo, é produto específico.
+    cobertas = sum(
+        1
+        for palavra in palavras
+        if any(tokens_compativeis(palavra, candidato) for candidato in nome_artigo)
+    )
+    if cobertas == len(palavras):
+        return False
+
+    return True
+
+
+def _artigos_relacionados_corredor(
+    db_path: Path | str, artigo: dict, termo: str, limite: int = 5
+) -> list[dict]:
+    """Busca artigos no mesmo setor/corredor que estejam relacionados ao termo."""
+    from .database import ligar, _artigo_para_dict
+
+    setor = artigo.get("setor")
+    corredor = artigo.get("corredor_rua")
+    id_artigo = artigo.get("id_artigo")
+    termos = tokens_relevantes(termo)
+
+    palavras_chave = {
+        "fralda", "fraldas", "toalhita", "toalhitas", "lenço", "lenços",
+        "bebe", "bebê", "higiene", "papel", "higienico",
+    }
+
+    resultados: list[dict] = []
+    with ligar(db_path) as conn:
+        linhas = conn.execute(
+            "SELECT * FROM artigos WHERE setor = ? AND id_artigo != ? ORDER BY nome",
+            (setor, id_artigo),
+        ).fetchall()
+
+    for linha in linhas:
+        art = _artigo_para_dict(linha)
+        nome_n = normalizar(art["nome"])
+        marca_n = normalizar(art["marca"] or "")
+        combinado = f"{nome_n} {marca_n}".strip()
+
+        relevante = False
+        for t in termos:
+            if t in nome_n or t in marca_n or t in combinado:
+                relevante = True
+                break
+        if not relevante:
+            for pc in palavras_chave:
+                if pc in nome_n or pc in marca_n:
+                    relevante = True
+                    break
+
+        if relevante:
+            art["score"] = 50.0
+            resultados.append(art)
+
+    return resultados[:limite]
+
+
+def _resposta_categoria(
+    perfil: str, termo: str, artigo: dict, relacionados: list[dict]
+) -> str:
+    """Resposta para pesquisa de categoria: indica o corredor e lista itens relacionados."""
+    zona = artigo.get("loc_simplificada") or f"{artigo.get('setor')}, {artigo.get('corredor_rua')}"
+    nome_categoria = termo.split()[0] if termo else "esta categoria"
+
+    if perfil == "colaborador":
+        linhas = [
+            f"Categoria: {nome_categoria}",
+            f"Localização: {artigo.get('setor')} · Corredor {artigo.get('corredor_rua')} · {zona}",
+            f"Itens relacionados neste corredor ({len(relacionados)}):",
+        ]
+        for art in relacionados:
+            marca = f" ({art.get('marca')})" if art.get("marca") else ""
+            stock = f"linear {art.get('stock_linear', 0)} · armazém {art.get('stock_armazem', 0)}"
+            linhas.append(f"- {art['nome']}{marca} — {stock}")
+        linhas.append(
+            "Pesquise por um nome ou EAN específico para ver o preço e stock detalhado."
+        )
+        return "\n".join(linhas)
+
+    nomes = ", ".join(art.get("nome", "") for art in relacionados[:4])
+    resposta = (
+        f"Encontrei {nome_categoria} no {zona}. "
+        f"Itens relacionados neste corredor: {nomes}."
+    )
+    if artigo.get("estado") == "sem_stock":
+        resposta += " Alguns itens estão sem unidades disponíveis neste momento."
+    resposta += " Pesquise por um nome ou marca específica para ver o preço e a localização exata."
+    return resposta
+
+
 async def responder(
     perfil: str,
     mensagem: str,
@@ -632,8 +733,10 @@ async def responder(
             documentos = []
 
         # Artigo identificado com confiança: a localização é a resposta certa,
-        # mesmo que a pergunta comece por "onde fica…".
-        elif artigo_forte and not INTENCAO_CONCEITUAL.search(termo_norm):
+        # mesmo que a pergunta comece por "onde fica…". Não se aplica a
+        # pesquisas de categoria genérica (ex.: "fraldas descartáveis"),
+        # que listam o corredor e os itens relacionados.
+        elif artigo_forte and not INTENCAO_CONCEITUAL.search(termo_norm) and not _termo_eh_categoria(alvo_busca, artigo_forte):
             # ---------------- Passo 4 — resposta do artigo ---------------- #
             artigo = artigo_forte
             zonas = _zona_do_artigo(artigo)
@@ -648,18 +751,61 @@ async def responder(
         # temos, ou "setor do café"): responder com esse artigo/corredor em
         # vez de despejar a documentação do setor inteiro.
         elif artigo_aproximado:
-            artigo = artigo_aproximado
-            zonas = _zona_do_artigo(artigo)
-            documentos = []
-            if marcas_em_falta:
+            # Pesquisa de categoria genérica (ex.: "fraldas descartáveis"):
+            # indica o corredor e lista os itens relacionados, em vez de limitar
+            # a um único produto da prateleira.
+            if _termo_eh_categoria(alvo_busca, artigo_aproximado):
+                relacionados = _artigos_relacionados_corredor(
+                    db_path, artigo_aproximado, alvo_busca
+                )
+                if relacionados:
+                    artigo = artigo_aproximado
+                    zonas = _zona_do_artigo(artigo)
+                    documentos = []
+                    resposta = _resposta_categoria(
+                        perfil, alvo_busca, artigo_aproximado, relacionados
+                    )
+                else:
+                    zonas = _zona_do_artigo(artigo_aproximado)
+                    documentos = []
+                    resposta = (
+                        _resposta_colaborador(artigo_aproximado, duvida_preco)
+                        if perfil == "colaborador"
+                        else _resposta_cliente(artigo_aproximado, duvida_preco)
+                    )
+            elif marcas_em_falta:
                 resposta = _resposta_marca_em_falta(
-                    perfil, artigo, marcas_em_falta, duvida_preco
+                    perfil, artigo_aproximado, marcas_em_falta, duvida_preco
                 )
             else:
                 resposta = (
-                    _resposta_colaborador(artigo, duvida_preco)
+                    _resposta_colaborador(artigo_aproximado, duvida_preco)
                     if perfil == "colaborador"
-                    else _resposta_cliente(artigo, duvida_preco)
+                    else _resposta_cliente(artigo_aproximado, duvida_preco)
+                )
+
+        # Pesquisa de categoria genérica (ex.: "fraldas descartáveis"):
+        # indica o corredor e lista os itens relacionados, em vez de limitar
+        # a um único produto da prateleira.
+        elif artigo_forte and _termo_eh_categoria(alvo_busca, artigo_forte):
+            relacionados = _artigos_relacionados_corredor(
+                db_path, artigo_forte, alvo_busca
+            )
+            if relacionados:
+                artigo = artigo_forte
+                zonas = _zona_do_artigo(artigo)
+                documentos = []
+                resposta = _resposta_categoria(
+                    perfil, alvo_busca, artigo_forte, relacionados
+                )
+            else:
+                artigo = artigo_forte
+                zonas = _zona_do_artigo(artigo_forte)
+                documentos = []
+                resposta = (
+                    _resposta_colaborador(artigo_forte, duvida_preco)
+                    if perfil == "colaborador"
+                    else _resposta_cliente(artigo_forte, duvida_preco)
                 )
 
         elif doc_forte and (
