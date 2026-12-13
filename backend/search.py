@@ -827,14 +827,12 @@ async def responder(
                 db_path, artigo_forte, alvo_busca
             )
             if relacionados:
-                artigo = artigo_forte
                 zonas = _zona_do_artigo(artigo_forte)
                 documentos = []
                 resposta, categorias = _resposta_categoria(
                     db_path, perfil, alvo_busca, artigo_forte, relacionados
                 )
             else:
-                artigo = artigo_forte
                 zonas = _zona_do_artigo(artigo_forte)
                 documentos = []
                 resposta = (
@@ -855,14 +853,12 @@ async def responder(
                     db_path, artigo_aproximado, alvo_busca
                 )
                 if relacionados:
-                    artigo = artigo_aproximado
                     zonas = _zona_do_artigo(artigo_aproximado)
                     documentos = []
                     resposta, categorias = _resposta_categoria(
                         db_path, perfil, alvo_busca, artigo_aproximado, relacionados
                     )
                 else:
-                    artigo = artigo_aproximado
                     zonas = _zona_do_artigo(artigo_aproximado)
                     documentos = []
                     resposta = (
