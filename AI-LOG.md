@@ -91,3 +91,4 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Commit `0c022a5`: melhora — coluna categoria na base, resposta mostra categorias do corredor e botões no frontend
 - Commit `b822119`: melhora — esquema BD inclui coluna categoria, importacao CSV categoriza automaticamente
 - Commit `04b4018`: fix — 'tenho' ignorado como categoria; botoes de categoria com estilo visual distinto
+- Commit `0fa6837`: melhora — pesquisa sem correspondência exata trata como categoria quando não há correspondência parcial forte

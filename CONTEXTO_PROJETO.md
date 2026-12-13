@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (13)
+### Commits locais (14)
 ```
+0fa6837 melhora: pesquisa sem correspondência exata trata como categoria quando não há correspondência parcial forte
 04b4018 fix: 'tenho' ignorado como categoria; botoes de categoria com estilo visual distinto
 b822119 melhora: esquema BD inclui coluna categoria, importacao CSV categoriza automaticamente
 0c022a5 melhora: coluna categoria na base, resposta mostra categorias do corredor e botoes no frontend
@@ -56,6 +57,7 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Persistência:** esquema BD cria coluna `categoria` automaticamente; importação CSV categoriza artigos novos.
 - **Fix (UX):** "tenho", "tenha", "tenham", "ter" ignorados como nome de categoria (ex.: "tenho fraldas" responde "Encontrei fraldas...").
 - **Visual (CSS):** botões de categoria com fundo verde-claro distinto para destacar como elementos clicáveis.
+- **Lógica de decisão:** pesquisa sem correspondência exata ao termo completo trata como categoria quando não há correspondência parcial forte com o nome do artigo (ex.: "onde tem fraldas" → categoria; "leite meio-gordo" → artigo específico).
 
 ### Configuração Git
 - user.name: Icaro Estudos
