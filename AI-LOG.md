@@ -87,3 +87,4 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Commit `e53e9fd`: fix — envio duplicado, aviso de campo vazio, atalho "/", limpar EAN manual no scanner
 - Commit `5e10211`: melhora — resposta de categoria para pesquisas genéricas (ex.: "fraldas descartáveis" mostra corredor NA6 e itens relacionados como fraldas, toalhitas, lenços)
 - Commit `8e142b8`: melhora — resposta de categoria sem cartão do artigo e nomes resumidos dos itens relacionados
+- Commit `9bcc4e3`: fix — remove 'onde' e artigos da resposta de categoria (ex.: 'onde ficam as fraldas' não diz mais 'Encontrei onde/as')

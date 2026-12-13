@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (8)
+### Commits locais (9)
 ```
+9bcc4e3 fix: remove 'onde' e artigos da resposta de categoria (ex.: 'onde ficam as fraldas' não diz mais 'Encontrei onde/as')
 8e142b8 melhora: resposta de categoria sem cartão do artigo e nomes resumidos dos itens relacionados
 5e10211 melhora: resposta de categoria para pesquisas genéricas (ex.: fraldas descartáveis mostra corredor NA6 e itens relacionados)
 e53e9fd fix: corrigir envio duplicado, aviso de campo vazio, atalho '/' e limpar EAN manual no scanner
@@ -47,6 +48,7 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Melhoria:** atalho `/` foca o input de pesquisa.
 - **Melhoria:** campo EAN manual do scanner é limpo após pesquisa.
 - **Melhoria (UX):** pesquisas de categoria genérica (ex.: "fraldas descartáveis") indicam o corredor/setor e listam itens relacionados com nomes resumidos, sem mostrar cartão de um único produto.
+- **Fix (UX):** "onde" e artigos (o/a/os/as) não aparecem mais como nome da categoria na resposta (ex.: "onde ficam as fraldas" responde "Encontrei fraldas..." em vez de "Encontrei onde/as...").
 - **Melhoria (UX):** pesquisas de categoria genérica (ex.: "fraldas descartáveis") agora indicam o corredor/setor e listam itens relacionados (fraldas, toalhitas, lenços, etc. no NA6), em vez de mostrar apenas um único produto da prateleira.
 
 ### Configuração Git
