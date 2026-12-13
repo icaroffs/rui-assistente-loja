@@ -394,9 +394,19 @@
 
   const enviar = async (texto) => {
     const mensagem = (texto || "").trim();
-    if (!mensagem || estado.aEnviar) return;
+
+    if (estado.aEnviar) return;
+    if (!mensagem) {
+      mostrarToast("Escreva o produto, a marca ou o código antes de enviar.");
+      el.entrada.focus();
+      return;
+    }
 
     estado.aEnviar = true;
+    el.entrada.disabled = true;
+    el.enviar.disabled = true;
+    el.enviar.setAttribute("aria-busy", "true");
+
     esconderBoasVindas();
     adicionarMensagem("user", mensagem);
     el.entrada.value = "";
@@ -426,6 +436,10 @@
       }
     } finally {
       estado.aEnviar = false;
+      el.entrada.disabled = false;
+      el.enviar.disabled = false;
+      el.enviar.removeAttribute("aria-busy");
+      el.entrada.focus();
       rolarParaFim();
     }
   };
@@ -761,6 +775,7 @@
         const codigo = codigos[0].rawValue;
         pararScanner();
         fecharModal("modal-scan");
+        el.scanManual.value = "";
         enviar(codigo);
         return;
       }
@@ -827,6 +842,7 @@
       return;
     }
     fecharModal("modal-scan");
+    el.scanManual.value = "";
     enviar(codigo);
   };
 
@@ -905,6 +921,13 @@
 
     document.addEventListener("keydown", (evento) => {
       if (evento.key === "Escape") fecharModais();
+      if (evento.key === "/" && !estado.aEnviar) {
+        const alvo = evento.target;
+        if (!(alvo instanceof HTMLInputElement || alvo instanceof HTMLTextAreaElement)) {
+          evento.preventDefault();
+          el.entrada.focus();
+        }
+      }
     });
 
     el.mapaImg.addEventListener("error", () => {
