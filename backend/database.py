@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import re
 import sqlite3
 import unicodedata
@@ -60,6 +61,66 @@ PALAVRAS_VAZIAS = {
     "um", "uma", "umas", "uns",
 }
 
+SINONIMOS_JSON_PATH = Path(__file__).resolve().parent.parent / "sinonimos_retalho.json"
+
+
+def _carregar_sinonimos_json() -> dict[str, set[str]]:
+    """Carrega o dicionário de sinônimos do ficheiro JSON e devolve um mapeamento
+    bidirecional: cada termo aponta para o conjunto de todos os termos
+    equivalentes do seu grupo (incluindo ele mesmo)."""
+    sinonimos: dict[str, set[str]] = {}
+    if not SINONIMOS_JSON_PATH.exists():
+        return sinonimos
+    try:
+        dados = json.loads(SINONIMOS_JSON_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return sinonimos
+
+    for _categoria, grupos in dados.items():
+        if not isinstance(grupos, dict):
+            continue
+        for termo_principal, lista_sinonimos in grupos.items():
+            if not isinstance(lista_sinonimos, list):
+                continue
+            grupo = {termo_principal, *lista_sinonimos}
+            for termo in grupo:
+                sinonimos.setdefault(termo, set()).update(grupo)
+
+    return sinonimos
+
+
+_SINONIMOS_JSON = _carregar_sinonimos_json()
+
+# Sinônimos básicos mantidos no código (sempre disponíveis mesmo sem o JSON).
+_SINONIMOS_BASE = {
+    "biscoito": "bolacha",
+    "biscoitos": "bolacha",
+    "bolacha": "biscoito",
+    "bolachas": "biscoito",
+    "cao": "racao",
+    "racao": "cao",
+    "caes": "cao",
+    "gato": "gatos",
+    "gatos": "gato",
+    "pet": "cao",
+}
+
+
+def _sinonimo_equivalente(termo: str) -> set[str]:
+    """Devolve o conjunto de termos equivalentes a `termo` (incluindo ele mesmo),
+    combinando o JSON de sinônimos e a lista base em código."""
+    equivalentes = {termo}
+    if termo in _SINONIMOS_JSON:
+        equivalentes |= _SINONIMOS_JSON[termo]
+    base_equivalente = _SINONIMOS_BASE.get(termo)
+    if base_equivalente:
+        equivalentes.add(base_equivalente)
+        # também adiciona o inverso da lista base
+        for chave, valor in _SINONIMOS_BASE.items():
+            if valor == termo:
+                equivalentes.add(chave)
+    return equivalentes
+
 
 def normalizar(texto: str | None) -> str:
     """Minúsculas e sem acentos, para comparação tolerante."""
@@ -89,28 +150,13 @@ def radicais(token: str) -> set[str]:
     return formas
 
 
-_SINONIMOS = {
-    "biscoito": "bolacha",
-    "biscoitos": "bolacha",
-    "bolacha": "biscoito",
-    "bolachas": "biscoito",
-    "cao": "racao",
-    "racao": "cao",
-    "caes": "cao",
-    "gato": "gatos",
-    "gatos": "gato",
-    "pet": "cao",
-}
-
-
 def tokens_compativeis(a: str, b: str) -> bool:
     """Considera duas palavras iguais apesar de plural ou pequenas variantes."""
     if a == b:
         return True
     if radicais(a) & radicais(b):
         return True
-    equivalente = _SINONIMOS.get(a)
-    if equivalente and equivalente in radicais(b):
+    if _sinonimo_equivalente(a) & _sinonimo_equivalente(b):
         return True
     # prefixo comum suficientemente longo e próximo (azeit- vs azeite/azeites)
     menor, maior = sorted((a, b), key=len)

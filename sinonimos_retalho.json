@@ -1,0 +1,933 @@
+{
+  "meta": {
+    "projeto": "Rui — Assistente de Localização de Produtos",
+    "versao": "1.0",
+    "idiomas": [
+      "pt-PT",
+      "pt-BR"
+    ],
+    "descricao": "Dicionário de normalização lexical e expansão de consultas (query expansion) para retalho, supermercado e Cash & Carry."
+  },
+  "produtos_alimentares_mercearia": {
+    "acucar_refinado": [
+      "açúcar branco",
+      "açúcar fino",
+      "açúcar cristal",
+      "açúcar areado",
+      "açúcar"
+    ],
+    "azeite": [
+      "óleo de oliva",
+      "azeite virgem",
+      "azeite extra virgem",
+      "azeite de oliva"
+    ],
+    "azeitona": [
+      "oliva",
+      "azeitona verde",
+      "azeitona preta",
+      "azeitona recheada"
+    ],
+    "bolacha": [
+      "biscoito",
+      "bolacha Maria",
+      "bolacha de água e sal",
+      "cracker",
+      "bolacha recheada",
+      "biscoito recheado"
+    ],
+    "bombom": [
+      "chocolate",
+      "trufa",
+      "praliné",
+      "tablete de chocolate",
+      "barra de chocolate"
+    ],
+    "caldo_culinario": [
+      "cubo de caldo",
+      "tempero pronto",
+      "caldo de galinha",
+      "caldo de carne",
+      "caldo de legumes",
+      "caldo knorr"
+    ],
+    "cha": [
+      "infusão",
+      "tisanas",
+      "chá de saqueta",
+      "chá de saquinho",
+      "chá gelado",
+      "ice tea"
+    ],
+    "compota": [
+      "doce",
+      "geleia",
+      "marmelada",
+      "doce de fruta"
+    ],
+    "conserva": [
+      "enlatado",
+      "lata",
+      "produto em lata",
+      "atum em lata",
+      "sardinha em lata"
+    ],
+    "farinha_trigo": [
+      "farinha fina",
+      "farinha sem fermento",
+      "farinha com fermento",
+      "farinha branca"
+    ],
+    "feijao": [
+      "feijão encarnado",
+      "feijão vermelho",
+      "feijão preto",
+      "feijão frade",
+      "feijão-fradinho",
+      "feijão manteiga",
+      "feijão carioca"
+    ],
+    "fiambre": [
+      "presunto cozido",
+      "fiambre da perna",
+      "fiambre de peru",
+      "fiambre fatiado"
+    ],
+    "fruta_em_calda": [
+      "pêssego em calda",
+      "ananás em calda",
+      "abacaxi em calda",
+      "fruta enlatada"
+    ],
+    "grao_de_bico": [
+      "grão",
+      "grão de bico",
+      "grão cozido"
+    ],
+    "leite_condensado": [
+      "leite moça",
+      "leite açucarado concentrado",
+      "leite condensado cozido"
+    ],
+    "leguminosas": [
+      "grãos",
+      "feijões",
+      "lentilhas",
+      "grão-de-bico",
+      "ervilhas secas"
+    ],
+    "massa_alimenticia": [
+      "macarrão",
+      "esparguete",
+      "espaguete",
+      "espirais",
+      "parafuso",
+      "cotovelos",
+      "ave-maria",
+      "penne",
+      "fusilli",
+      "tagliatelle",
+      "lasanha"
+    ],
+    "molho_tomate": [
+      "polpa de tomate",
+      "extrato de tomate",
+      "passata",
+      "molho pronto",
+      "tomate pelado",
+      "tomate triturado"
+    ],
+    "natas": [
+      "creme de leite",
+      "natas culinárias",
+      "natas para bater",
+      "chantilly"
+    ],
+    "oleo_alimentar": [
+      "óleo de cozinha",
+      "óleo vegetal",
+      "óleo de girassol",
+      "óleo de soja",
+      "óleo para fritar"
+    ],
+    "pao_ralado": [
+      "farinha de rosca",
+      "pão moído"
+    ],
+    "amido_milho": [
+      "polvilho",
+      "maisena",
+      "maizena",
+      "fécula de milho"
+    ],
+    "presunto": [
+      "presunto cru",
+      "presunto serrano",
+      "presunto fatiado",
+      "pata negra"
+    ],
+    "queijo_curado": [
+      "queijo seco",
+      "queijo de ovelha",
+      "queijo da serra",
+      "queijo meia cura",
+      "queijo amanteigado"
+    ],
+    "queijo_flamengo": [
+      "queijo prato",
+      "queijo fatiado",
+      "queijo bola",
+      "queijo barra"
+    ],
+    "sumo": [
+      "suco",
+      "refresco",
+      "néctar",
+      "refresco em pó",
+      "sumo natural"
+    ],
+    "refrigerante": [
+      "gasosa",
+      "refri",
+      "bebida com gás",
+      "cola",
+      "laranjada"
+    ],
+    "sal_fino": [
+      "sal refinado",
+      "sal de cozinha",
+      "sal de mesa",
+      "sal iodado"
+    ],
+    "sal_grosso": [
+      "sal marinho grosso",
+      "sal para churrasco",
+      "flor de sal"
+    ],
+    "temperos": [
+      "condimentos",
+      "especiarias",
+      "ervas aromáticas",
+      "temperos secos",
+      "pimenta",
+      "colorau",
+      "páprica"
+    ],
+    "vinagre": [
+      "vinagre de vinho",
+      "vinagre de sidra",
+      "vinagre de maçã",
+      "vinagre balsâmico"
+    ]
+  },
+  "frescos_padaria_talho_peixaria": {
+    "alface": [
+      "verdura",
+      "salada verde",
+      "alface frisada",
+      "alface crespa",
+      "alface lisa",
+      "alface iceberg"
+    ],
+    "ananas": [
+      "abacaxi"
+    ],
+    "bacalhau": [
+      "bacalhau salgado seco",
+      "bacalhau demolhado",
+      "lombos de bacalhau",
+      "postas de bacalhau",
+      "bacalhau desfiado"
+    ],
+    "batata": [
+      "batata para cozer",
+      "batata para fritar",
+      "batatinha",
+      "batata doce",
+      "batata vermelha"
+    ],
+    "bife": [
+      "filé",
+      "febra",
+      "escalope",
+      "bife da vazia",
+      "contrafilé",
+      "alcatra",
+      "picanha"
+    ],
+    "carne_picada": [
+      "carne moída",
+      "picado de vaca",
+      "picado misto"
+    ],
+    "cebola": [
+      "cebola branca",
+      "cebola roxa",
+      "cebolinha",
+      "chalota"
+    ],
+    "charcutaria": [
+      "frios",
+      "enchidos",
+      "embutidos",
+      "salsicharia",
+      "mortadela",
+      "chourição",
+      "salame"
+    ],
+    "chourico": [
+      "linguiça",
+      "enchido",
+      "embutido",
+      "paio",
+      "chouriço de carne",
+      "farinheira",
+      "morcela",
+      "alheira"
+    ],
+    "coentros": [
+      "coentro",
+      "cheiro-verde"
+    ],
+    "courgette": [
+      "abobrinha",
+      "curgete"
+    ],
+    "entrecosto": [
+      "costelinha",
+      "costeleta",
+      "costela de porco"
+    ],
+    "frango": [
+      "galinha",
+      "frango inteiro",
+      "peito de frango",
+      "pernas de frango",
+      "coxas e sobrecoxas",
+      "asas de frango"
+    ],
+    "frutaria": [
+      "hortícolas",
+      "hortifrúti",
+      "frutas e legumes",
+      "frescos",
+      "verduras",
+      "legumes"
+    ],
+    "lombo": [
+      "filé mignon",
+      "lombinho",
+      "lombo de porco",
+      "lombo de vaca"
+    ],
+    "marisco": [
+      "frutos do mar",
+      "camarão",
+      "gamba",
+      "amêijoa",
+      "mexilhão",
+      "sapateira",
+      "polvo",
+      "lulas"
+    ],
+    "padaria": [
+      "panificação",
+      "pão fresco",
+      "padaria e pastelaria",
+      "broa",
+      "pão de forma",
+      "pão integral"
+    ],
+    "papo_seco": [
+      "carcaça",
+      "pão francês",
+      "pãozinho",
+      "cacetinho",
+      "molete",
+      "bijou"
+    ],
+    "pastelaria": [
+      "confeitaria",
+      "bolos",
+      "doces",
+      "pastel de nata",
+      "croissant"
+    ],
+    "peixaria": [
+      "pescados",
+      "peixe fresco",
+      "peixe congelado",
+      "salmão",
+      "pescada",
+      "dourada",
+      "robalo",
+      "sardinha"
+    ],
+    "pepino": [
+      "pepino verde",
+      "pepino para salada"
+    ],
+    "pimento": [
+      "pimentão",
+      "pimento vermelho",
+      "pimento verde",
+      "pimento amarelo"
+    ],
+    "salsa": [
+      "salsinha"
+    ],
+    "talho": [
+      "açougue",
+      "carnes",
+      "secção de carnes",
+      "novilho",
+      "suíno",
+      "aves"
+    ],
+    "feijao_verde": [
+      "vagem"
+    ]
+  },
+  "bebidas_garrafeira": {
+    "agua_com_gas": [
+      "água gaseificada",
+      "água mineral com gás",
+      "água das pedras",
+      "água frize"
+    ],
+    "agua_sem_gas": [
+      "água lisa",
+      "água mineral natural",
+      "garrafão de água"
+    ],
+    "aguardente": [
+      "bagaceira",
+      "cachaça",
+      "destilado",
+      "aguardente velha"
+    ],
+    "cerveja": [
+      "imperial",
+      "fino",
+      "chope",
+      "mini",
+      "long neck",
+      "grade",
+      "engradado",
+      "cerveja sem álcool",
+      "litrosa"
+    ],
+    "espumante": [
+      "champanhe",
+      "cava",
+      "prosecco",
+      "frisante"
+    ],
+    "garrafeira": [
+      "adega",
+      "secção de vinhos e espirituosas",
+      "destilados"
+    ],
+    "licor": [
+      "bebida licorosa",
+      "digestivo",
+      "creme licoroso",
+      "gin",
+      "whisky",
+      "vodka",
+      "rum"
+    ],
+    "sumo_concentrado": [
+      "xarope de fruta",
+      "sumo para diluir",
+      "suco concentrado",
+      "groselha"
+    ],
+    "vinho_maduro": [
+      "vinho tinto",
+      "vinho branco",
+      "vinho rosé",
+      "vinho de mesa",
+      "bag-in-box"
+    ],
+    "vinho_verde": [
+      "vinho jovem",
+      "vinho frisante leve",
+      "alvarinho",
+      "loureiro"
+    ]
+  },
+  "higiene_limpeza_bazar": {
+    "amaciador_roupa": [
+      "amaciante",
+      "amaciador concentrado"
+    ],
+    "champo": [
+      "xampu",
+      "shampoo",
+      "condicionador",
+      "amálgama capilar",
+      "creme de pentear"
+    ],
+    "desinfetante": [
+      "bactericida",
+      "lixívia",
+      "água sanitária",
+      "cloro",
+      "álcool etílico",
+      "álcool gel"
+    ],
+    "detergente_loica": [
+      "detergente de louça",
+      "lava-loiça",
+      "pastilhas máquina loiça",
+      "abrilhantador"
+    ],
+    "detergente_roupa": [
+      "sabão líquido",
+      "sabão em pó",
+      "detergente em pó",
+      "cápsulas de lavar",
+      "tira-nódoas",
+      "tira-manchas"
+    ],
+    "esfregao": [
+      "esponja de limpeza",
+      "bucha",
+      "palha de aço",
+      "esfregão verde"
+    ],
+    "fita_cola": [
+      "fita adesiva",
+      "durex",
+      "fita de embalagem"
+    ],
+    "fraldas": [
+      "fraldas descartáveis",
+      "cueca-fralda",
+      "fralda-calça",
+      "toalhitas",
+      "lenços umedecidos"
+    ],
+    "guardanapos": [
+      "guardanapos de papel",
+      "toalhetes de papel"
+    ],
+    "lencos_papel": [
+      "lenços faciais",
+      "lenço descartável"
+    ],
+    "lixivia": [
+      "água sanitária",
+      "cândida",
+      "branqueador",
+      "lixívia perfumada"
+    ],
+    "papel_cozinha": [
+      "papel-toalha",
+      "rolo de cozinha",
+      "rolo multiusos"
+    ],
+    "papel_higienico": [
+      "papel higiênico",
+      "rolo de papel",
+      "papel húmido"
+    ],
+    "pasta_dentes": [
+      "creme dental",
+      "dentífrico",
+      "escova de dentes",
+      "elixir bucal",
+      "enxaguante bucal"
+    ],
+    "pelicula_aderente": [
+      "filme plástico",
+      "papel filme",
+      "película alimentar",
+      "papel de alumínio",
+      "papel vegetal"
+    ],
+    "penso_rapido": [
+      "curativo adesivo",
+      "band-aid",
+      "pensos"
+    ],
+    "pilhas": [
+      "baterias pequenas",
+      "pilhas AA",
+      "pilhas AAA",
+      "pilhas alcalinas"
+    ],
+    "sacos_lixo": [
+      "sacos de lixo",
+      "sacos plásticos reforçados",
+      "sacos industriais"
+    ],
+    "utilidades_domesticas": [
+      "bazar",
+      "artigos para o lar",
+      "não alimentar",
+      "descartáveis",
+      "copos plásticos",
+      "pratos descartáveis"
+    ]
+  },
+  "embalagens_unidades_cash_carry": {
+    "a_unidade": [
+      "avulso",
+      "unitário",
+      "peça única",
+      "solto",
+      "un"
+    ],
+    "embalagem": [
+      "pacote",
+      "invólucro",
+      "caixa",
+      "recipiente",
+      "embalagem económica",
+      "emb"
+    ],
+    "embalagem_familiar": [
+      "formato grande",
+      "formato poupança",
+      "tamanho XL",
+      "embalagem institucional",
+      "formato horeca",
+      "balde"
+    ],
+    "fardo": [
+      "pack grande",
+      "conjunto embalado",
+      "fardo de água",
+      "fardo de açúcar"
+    ],
+    "grade": [
+      "engradado",
+      "caixa plástica de garrafas"
+    ],
+    "lote": [
+      "conjunto",
+      "kit",
+      "pacote promocional",
+      "partida"
+    ],
+    "pack": [
+      "conjunto",
+      "pacote multiunidades",
+      "embalagem múltipla",
+      "multipack"
+    ],
+    "palete": [
+      "estrado",
+      "palete fechada",
+      "carga paletizada",
+      "meia palete"
+    ],
+    "saco": [
+      "sacola",
+      "saco de compras",
+      "saco reutilizável",
+      "saco térmico"
+    ],
+    "tara": [
+      "vasilhame",
+      "embalagem retornável",
+      "depósito de garrafa",
+      "casco"
+    ]
+  },
+  "precos_promocoes_pagamento": {
+    "barato": [
+      "económico",
+      "acessível",
+      "em conta",
+      "baixo custo",
+      "preço baixo"
+    ],
+    "caixa_pagamento": [
+      "checkout",
+      "frente de caixa",
+      "terminal de pagamento",
+      "caixa registadora",
+      "caixa registradora"
+    ],
+    "caro": [
+      "dispendioso",
+      "elevado",
+      "custoso",
+      "preço alto"
+    ],
+    "cartao_cliente": [
+      "cartão fidelidade",
+      "cartão da loja",
+      "cartão de sócio",
+      "cartão titular",
+      "cartão profissional"
+    ],
+    "desconto": [
+      "abatimento",
+      "redução",
+      "baixa de preço",
+      "dedução",
+      "desconto direto",
+      "desconto em cartão"
+    ],
+    "fatura": [
+      "nota fiscal",
+      "recibo",
+      "talão",
+      "cupom fiscal",
+      "fatura-recibo",
+      "NIF"
+    ],
+    "folheto": [
+      "catálogo",
+      "encarte",
+      "panfleto promocional",
+      "jornal de ofertas",
+      "campanha semanal"
+    ],
+    "iva": [
+      "imposto",
+      "taxa de imposto",
+      "preço sem IVA",
+      "preço com IVA",
+      "PVP"
+    ],
+    "multibanco": [
+      "cartão de débito",
+      "terminal POS",
+      "pagamento por cartão",
+      "TPA",
+      "MB Way",
+      "cartão de crédito"
+    ],
+    "oferta": [
+      "promoção",
+      "campanha",
+      "oportunidade",
+      "brinde",
+      "leve 3 pague 2",
+      "leve 2 pague 1"
+    ],
+    "preco": [
+      "valor",
+      "custo",
+      "tarifa",
+      "tabela",
+      "PVP",
+      "preço de venda ao público"
+    ],
+    "preco_por_quilo": [
+      "preço unitário por peso",
+      "valor ao kg",
+      "preço por litro",
+      "preço por unidade"
+    ],
+    "reembolso": [
+      "devolução de valor",
+      "estorno",
+      "nota de crédito"
+    ],
+    "troco": [
+      "dinheiro de volta",
+      "trocado",
+      "numerário"
+    ],
+    "vale": [
+      "cupão",
+      "cupom",
+      "voucher",
+      "bônus",
+      "vale de desconto"
+    ]
+  },
+  "operacao_loja_logistica": {
+    "armazem": [
+      "estoque",
+      "depósito",
+      "retaguarda",
+      "reserva",
+      "câmara frigorífica"
+    ],
+    "artigo": [
+      "produto",
+      "item",
+      "referência",
+      "mercadoria",
+      "SKU"
+    ],
+    "avariado": [
+      "danificado",
+      "estragado",
+      "amassado",
+      "com defeito",
+      "violado",
+      "quebra"
+    ],
+    "balcao": [
+      "atendimento assistido",
+      "secção de atendimento"
+    ],
+    "codigo_barras": [
+      "EAN",
+      "código do produto",
+      "etiqueta de código",
+      "EAN-13",
+      "código interno"
+    ],
+    "colaborador": [
+      "funcionário",
+      "operador de loja",
+      "empregado",
+      "atendente",
+      "assistente",
+      "repositor"
+    ],
+    "corredor": [
+      "rua",
+      "ala",
+      "secção",
+      "gôndola",
+      "linear"
+    ],
+    "devolucao": [
+      "troca",
+      "retorno de mercadoria",
+      "reclamação de artigo"
+    ],
+    "encomenda": [
+      "pedido",
+      "reserva de produto",
+      "solicitação"
+    ],
+    "etiqueta": [
+      "preçário",
+      "placa de preço",
+      "etiqueta de prateleira",
+      "rótulo",
+      "etiqueta eletrónica"
+    ],
+    "fora_de_linha": [
+      "descontinuado",
+      "artigo não trabalhado",
+      "deixámos de vender",
+      "artigo retirado",
+      "inativo"
+    ],
+    "inventario": [
+      "contagem de stock",
+      "balanço de estoque",
+      "conferência",
+      "auditoria de stock"
+    ],
+    "linear": [
+      "gôndola",
+      "prateleira de exposição",
+      "frente de prateleira",
+      "facing"
+    ],
+    "localizacao": [
+      "sítio",
+      "lugar",
+      "onde fica",
+      "corredor",
+      "módulo",
+      "prateleira",
+      "setor"
+    ],
+    "marca_propria": [
+      "marca branca",
+      "marca da casa",
+      "marca exclusiva"
+    ],
+    "modulo": [
+      "secção da estante",
+      "vão",
+      "bloco de prateleiras",
+      "baia"
+    ],
+    "prateleira": [
+      "estante",
+      "nível",
+      "tabuleiro",
+      "gôndola"
+    ],
+    "reposicao": [
+      "abastecimento",
+      "reabastecimento",
+      "preencher prateleira",
+      "frenteamento"
+    ],
+    "responsavel": [
+      "chefe de secção",
+      "encarregado",
+      "gerente",
+      "supervisor",
+      "diretor de loja"
+    ],
+    "rutura_stock": [
+      "ruptura de estoque",
+      "esgotado",
+      "em falta",
+      "sem stock",
+      "indisponível"
+    ],
+    "sortido": [
+      "gama",
+      "variedade",
+      "catálogo de loja",
+      "oferta de produtos"
+    ],
+    "stock": [
+      "estoque",
+      "disponibilidade",
+      "existência",
+      "saldo",
+      "quantidade disponível"
+    ],
+    "validade": [
+      "prazo de validade",
+      "data de vencimento",
+      "consumir de preferência antes de",
+      "lote",
+      "FIFO",
+      "FEFO"
+    ]
+  },
+  "intencoes_pesquisa": {
+    "onde_fica": [
+      "onde encontro",
+      "em que corredor está",
+      "qual é a secção de",
+      "onde se localiza",
+      "tem aí",
+      "onde está",
+      "qual o corredor"
+    ],
+    "quanto_custa": [
+      "qual é o preço de",
+      "qual o valor de",
+      "está a quanto",
+      "está em promoção",
+      "preço do",
+      "valor do"
+    ],
+    "tem_em_stock": [
+      "há disponível",
+      "ainda têm",
+      "está esgotado",
+      "existe em loja",
+      "trabalham com",
+      "têm em armazém"
+    ],
+    "qual_codigo": [
+      "qual a referência",
+      "qual o EAN",
+      "número do artigo",
+      "código do artigo",
+      "SKU do"
+    ]
+  }
+}
