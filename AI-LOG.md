@@ -99,3 +99,4 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Commit `732beb0`: melhora — integra ficheiro JSON de sinonimos do retalho (760 termos) ao dicionario de pesquisa
 - Commit `efda1dd`: fix — resposta de categoria nao repete o setor nem categorias contidas nele (ex.: nao alimentar)
 - Commit `75ddf90`: melhora — move sinonimos_retalho.json para data/ e atualiza caminho no backend
+- Commit `0d76a61`: fix — corrige sobreposicao de botoes no mobile com word-break no bubble

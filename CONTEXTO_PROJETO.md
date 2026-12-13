@@ -27,8 +27,10 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (22)
+### Commits locais (25)
 ```
+0d76a61 fix: corrige sobreposicao de botoes no mobile com word-break no bubble
+bf2537f entrega: atualiza documentacao com 22 commits e movimento do sinonimos para data/
 75ddf90 melhora: move sinonimos_retalho.json para data/ e atualiza caminho no backend
 efda1dd fix: resposta de categoria nao repete o setor nem categorias contidas nele (ex.: nao alimentar)
 e30888c fix: resposta de categoria nao repete o setor nem categorias genericas como nao alimentar
