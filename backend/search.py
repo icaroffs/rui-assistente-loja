@@ -618,6 +618,7 @@ def _categorias_do_corredor(
     """Busca as categorias únicas presentes num corredor."""
     from .database import ligar
 
+    categorias_genéricas = {"geral", "alimentar", "não alimentar", "setor alimentar", "setor não alimentar"}
     categorias: set[str] = set()
     with ligar(db_path) as conn:
         linhas = conn.execute(
@@ -625,8 +626,16 @@ def _categorias_do_corredor(
             (setor, corredor),
         ).fetchall()
     for (cat,) in linhas:
-        if cat and cat != excluir:
-            categorias.add(cat)
+        if not cat:
+            continue
+        cat_normalizada = cat.strip()
+        if cat_normalizada.lower() in categorias_genéricas:
+            continue
+        if cat_normalizada.lower() == setor.strip().lower():
+            continue
+        if cat_normalizada.lower() == (excluir or "").strip().lower():
+            continue
+        categorias.add(cat_normalizada)
     return sorted(categorias)
 
 
