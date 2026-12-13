@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (21)
+### Commits locais (22)
 ```
+75ddf90 melhora: move sinonimos_retalho.json para data/ e atualiza caminho no backend
 efda1dd fix: resposta de categoria nao repete o setor nem categorias contidas nele (ex.: nao alimentar)
 e30888c fix: resposta de categoria nao repete o setor nem categorias genericas como nao alimentar
 732beb0 melhora: integra ficheiro JSON de sinonimos do retalho (760 termos) ao dicionario de pesquisa
@@ -68,6 +69,7 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Fix (UX):** resposta de categoria não renderiza mais cartão de produto único abaixo do texto (ex.: "onde tem fraldas" não mostra mais o cartão do Pampers).
 - **Melhoria (UX):** texto da tela inicial alterado de "Encontro qualquer produto da loja" para "Procure o produto na loja e descubro em que corredor está" — mais claro e evita confusão.
 - **Fix (UX):** resposta de categoria agora mostra apenas o corredor (ex.: "Encontrei fraldas no Setor Não Alimentar, Corredor NA6.") sem listar itens relacionados no texto — os itens relacionados aparecem como botões clicáveis abaixo da resposta.
+- **Organização:** ficheiro `sinonimos_retalho.json` movido da raiz para `data/sinonimos_retalho.json` e caminho atualizado no `backend/database.py`.
 
 ### Configuração Git
 - user.name: Icaro Estudos
