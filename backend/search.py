@@ -539,6 +539,14 @@ def _termo_eh_categoria(alvo: str, artigo: dict) -> bool:
     return True
 
 
+def _correspondencia_exata(termo_norm: str, artigo: dict) -> bool:
+    """Verifica se o termo pesquisado corresponde exatamente ao nome do artigo."""
+    nome_artigo = normalizar(artigo.get("nome", ""))
+    marca = normalizar(artigo.get("marca") or "")
+    combinado = f"{nome_artigo} {marca}".strip()
+    return termo_norm == nome_artigo or termo_norm == combinado
+
+
 def _resumir_nome(nome: str, max_palavras: int = 4) -> str:
     """Encurta nomes longos para exibição em listas de itens relacionados."""
     palavras = nome.split()
@@ -784,8 +792,15 @@ async def responder(
         # Artigo identificado com confiança: a localização é a resposta certa,
         # mesmo que a pergunta comece por "onde fica…". Não se aplica a
         # pesquisas de categoria genérica (ex.: "fraldas descartáveis"),
-        # que listam o corredor e os itens relacionados.
-        elif artigo_forte and not INTENCAO_CONCEITUAL.search(termo_norm) and not _termo_eh_categoria(alvo_busca, artigo_forte):
+        # que listam o corredor e os itens relacionados. Também não se aplica
+        # quando não há correspondência exata ao termo pesquisado (ex.:
+        # "onde tem fraldas" não deve mostrar apenas "Fraldas Tamanho 3").
+        elif (
+            artigo_forte
+            and not INTENCAO_CONCEITUAL.search(termo_norm)
+            and not _termo_eh_categoria(alvo_busca, artigo_forte)
+            and _correspondencia_exata(termo_norm, artigo_forte)
+        ):
             # ---------------- Passo 4 — resposta do artigo ---------------- #
             artigo = artigo_forte
             zonas = _zona_do_artigo(artigo)
@@ -795,6 +810,38 @@ async def responder(
                 if perfil == "colaborador"
                 else _resposta_cliente(artigo, duvida_preco)
             )
+
+        # Artigo forte mas sem correspondência exata ao termo: tratar como
+        # categoria genérica apenas quando o termo tem múltiplas palavras E
+        # não há correspondência parcial forte com o nome do artigo
+        # (ex.: "onde tem fraldas" → corredor + categorias do corredor).
+        # Termos com correspondência parcial forte ("leite meio-gordo" →
+        # "Leite Meio-Gordo 1L") mantêm o artigo específico.
+        elif (
+            artigo_forte
+            and len(tokens_relevantes(termo_norm)) > 1
+            and not _correspondencia_exata(termo_norm, artigo_forte)
+            and _termo_eh_categoria(termo_norm, artigo_forte)
+        ):
+            relacionados = _artigos_relacionados_corredor(
+                db_path, artigo_forte, alvo_busca
+            )
+            if relacionados:
+                artigo = artigo_forte
+                zonas = _zona_do_artigo(artigo_forte)
+                documentos = []
+                resposta, categorias = _resposta_categoria(
+                    db_path, perfil, alvo_busca, artigo_forte, relacionados
+                )
+            else:
+                artigo = artigo_forte
+                zonas = _zona_do_artigo(artigo_forte)
+                documentos = []
+                resposta = (
+                    _resposta_colaborador(artigo_forte, duvida_preco)
+                    if perfil == "colaborador"
+                    else _resposta_cliente(artigo_forte, duvida_preco)
+                )
 
         # Termo conhecido com um único artigo possível (ex.: marca que não
         # temos, ou "setor do café"): responder com esse artigo/corredor em
@@ -808,12 +855,14 @@ async def responder(
                     db_path, artigo_aproximado, alvo_busca
                 )
                 if relacionados:
+                    artigo = artigo_aproximado
                     zonas = _zona_do_artigo(artigo_aproximado)
                     documentos = []
                     resposta, categorias = _resposta_categoria(
                         db_path, perfil, alvo_busca, artigo_aproximado, relacionados
                     )
                 else:
+                    artigo = artigo_aproximado
                     zonas = _zona_do_artigo(artigo_aproximado)
                     documentos = []
                     resposta = (
