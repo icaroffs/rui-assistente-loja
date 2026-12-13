@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (17)
+### Commits locais (18)
 ```
+35f80b6 melhora: resposta de categoria mostra apenas o corredor, itens relacionados vao como botoes abaixo
 820f808 melhora: remove 'Nenhum dado sai da loja' do aviso de rede interna
 9a93141 melhora: texto da tela inicial mais claro (procure o produto na loja)
 20e76ea fix: resposta de categoria nao renderiza cartao de produto unico
@@ -63,6 +64,7 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Lógica de decisão:** pesquisa sem correspondência exata ao termo completo trata como categoria quando não há correspondência parcial forte com o nome do artigo (ex.: "onde tem fraldas" → categoria; "leite meio-gordo" → artigo específico).
 - **Fix (UX):** resposta de categoria não renderiza mais cartão de produto único abaixo do texto (ex.: "onde tem fraldas" não mostra mais o cartão do Pampers).
 - **Melhoria (UX):** texto da tela inicial alterado de "Encontro qualquer produto da loja" para "Procure o produto na loja e descubro em que corredor está" — mais claro e evita confusão.
+- **Fix (UX):** resposta de categoria agora mostra apenas o corredor (ex.: "Encontrei fraldas no Setor Não Alimentar, Corredor NA6.") sem listar itens relacionados no texto — os itens relacionados aparecem como botões clicáveis abaixo da resposta.
 
 ### Configuração Git
 - user.name: Icaro Estudos
