@@ -61,7 +61,7 @@ PALAVRAS_VAZIAS = {
     "um", "uma", "umas", "uns",
 }
 
-SINONIMOS_JSON_PATH = Path(__file__).resolve().parent.parent / "sinonimos_retalho.json"
+SINONIMOS_JSON_PATH = Path(__file__).resolve().parent.parent / "data" / "sinonimos_retalho.json"
 
 
 def _carregar_sinonimos_json() -> dict[str, set[str]]:
