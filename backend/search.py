@@ -49,7 +49,7 @@ _RUIDO = re.compile(
     r"quanto\s+(?:custa|custam|vale|valem|fica|e)|"
     r"qual\s+e\s+o\s+preco|"
     r"precos?|valor|"
-    r"onde\s+(?:fica|ficam|e|estao)|"
+    r"onde\b|onde\s+(?:fica|ficam|e|estao)|"
     r"quero|queria|gostaria|procuro|preciso|"
     r"podes?\s+(?:dizer|indicar|ajudar)|"
     r"encontrar|localizar|comprar|"
@@ -595,12 +595,21 @@ def _artigos_relacionados_corredor(
     return resultados[:limite]
 
 
+_PALAVRAS_IGNORAR_CATEGORIA = {
+    "o", "a", "os", "as", "um", "uma", "uns", "umas",
+    "onde", "fica", "ficam", "esta", "estao", "tem", "tens", "ha", "existe",
+    "existem", "quero", "queria", "gostaria", "procuro", "preciso",
+    "encontrar", "localizar", "comprar", "rui",
+}
+
+
 def _resposta_categoria(
     perfil: str, termo: str, artigo: dict, relacionados: list[dict]
 ) -> str:
     """Resposta para pesquisa de categoria: indica o corredor e lista itens relacionados."""
     zona = artigo.get("loc_simplificada") or f"{artigo.get('setor')}, {artigo.get('corredor_rua')}"
-    nome_categoria = termo.split()[0] if termo else "esta categoria"
+    palavras = [p for p in termo.split() if p not in _PALAVRAS_IGNORAR_CATEGORIA]
+    nome_categoria = palavras[0] if palavras else "esta categoria"
 
     if perfil == "colaborador":
         linhas = [
