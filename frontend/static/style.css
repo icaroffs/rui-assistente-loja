@@ -348,6 +348,12 @@ body {
   line-height: 1.55;
   white-space: pre-line;
   overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.msg .conteudo-bot {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .msg.user .bubble {
