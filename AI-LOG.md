@@ -78,3 +78,11 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Branch renomeada de `master` para `main`
 - Backend importa corretamente (`fastapi`, `uvicorn`, `backend.config/database/search`)
 - Pronto para: criar repo público no GitHub, adicionar `origin`, fazer push, adicionar `rsilva1977` como colaborador, gerar ZIP para Moodle (excluir `.venv/`, `data/loja_rui.db`, `data/backups/`, `data/staging_*.csv`) e submeter no Moodle
+
+---
+
+## Sessão de correções e melhorias (13/12/2026)
+
+- Commit `a20a2db`: fix — elimina duplicação do label "Pesquisas recentes" no canto inferior
+- Commit `e53e9fd`: fix — envio duplicado, aviso de campo vazio, atalho "/", limpar EAN manual no scanner
+- Commit `5e10211`: melhora — resposta de categoria para pesquisas genéricas (ex.: "fraldas descartáveis" mostra corredor NA6 e itens relacionados como fraldas, toalhitas, lenços)

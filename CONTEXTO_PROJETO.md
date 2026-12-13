@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (6)
+### Commits locais (7)
 ```
+5e10211 melhora: resposta de categoria para pesquisas genéricas (ex.: fraldas descartáveis mostra corredor NA6 e itens relacionados)
 e53e9fd fix: corrigir envio duplicado, aviso de campo vazio, atalho '/' e limpar EAN manual no scanner
 a20a2db fix: elimina duplicação do label 'Pesquisas recentes' no canto inferior (renderizado duas vezes)
 d4d2eff entrega: atualiza CONTEXTO_PROJETO.md e AI-LOG.md com estado do git e próximos passos
@@ -38,12 +39,13 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 9f79467 estrutura base do projeto: backend, scripts, requisitos, README e manual
 ```
 
-### 🐛 Correções aplicadas nesta sessão
-- **Bug visual:** label "Pesquisas recentes" duplicado no canto inferior (renderizado 2×) — corrigido removendo o label estático do HTML (o JS cria-o apenas quando há pesquisas).
-- **Bug UX:** botão Enviar e input podiam ser acionados várias vezes enquanto a resposta carregava — agora ficam desativados durante a chamada à API e reativados depois.
-- **Bug UX:** enviar campo vazio era ignorado silenciosamente — agora mostra toast "Escreva o produto, a marca ou o código antes de enviar." e devolve o foco ao input.
-- **Melhoria:** atalho de teclado `/` foca o input de pesquisa (ignorado se já estiver a escrever num input).
-- **Melhoria:** campo de EAN manual do scanner é limpo após uma pesquisa bem-sucedida.
+### 🐛 Correções e melhorias aplicadas nesta sessão
+- **Bug visual:** label "Pesquisas recentes" duplicado no canto inferior (renderizado 2×) — corrigido.
+- **Bug UX:** botão Enviar/input podiam ser acionados várias vezes durante a chamada à API — agora desativados durante a chamada.
+- **Bug UX:** enviar campo vazio era ignorado silenciosamente — agora mostra toast e devolve foco ao input.
+- **Melhoria:** atalho `/` foca o input de pesquisa.
+- **Melhoria:** campo EAN manual do scanner é limpo após pesquisa.
+- **Melhoria (UX):** pesquisas de categoria genérica (ex.: "fraldas descartáveis") agora indicam o corredor/setor e listam itens relacionados (fraldas, toalhitas, lenços, etc. no NA6), em vez de mostrar apenas um único produto da prateleira.
 
 ### Configuração Git
 - user.name: Icaro Estudos
