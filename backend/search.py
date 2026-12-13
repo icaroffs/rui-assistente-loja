@@ -603,13 +603,38 @@ _PALAVRAS_IGNORAR_CATEGORIA = {
 }
 
 
+def _categorias_do_corredor(
+    db_path: Path | str, setor: str, corredor: str, excluir: str | None = None
+) -> list[str]:
+    """Busca as categorias únicas presentes num corredor."""
+    from .database import ligar
+
+    categorias: set[str] = set()
+    with ligar(db_path) as conn:
+        linhas = conn.execute(
+            "SELECT DISTINCT categoria FROM artigos WHERE setor = ? AND corredor_rua = ? AND categoria IS NOT NULL AND categoria <> '' AND categoria <> 'Geral'",
+            (setor, corredor),
+        ).fetchall()
+    for (cat,) in linhas:
+        if cat and cat != excluir:
+            categorias.add(cat)
+    return sorted(categorias)
+
+
 def _resposta_categoria(
-    perfil: str, termo: str, artigo: dict, relacionados: list[dict]
-) -> str:
-    """Resposta para pesquisa de categoria: indica o corredor e lista itens relacionados."""
+    db_path: Path | str, perfil: str, termo: str, artigo: dict, relacionados: list[dict]
+) -> tuple[str, list[str]]:
+    """Resposta para pesquisa de categoria: indica o corredor e lista itens relacionados.
+    Devolve (texto_resposta, categorias_do_corredor)."""
+    from .database import ligar
+
     zona = artigo.get("loc_simplificada") or f"{artigo.get('setor')}, {artigo.get('corredor_rua')}"
     palavras = [p for p in termo.split() if p not in _PALAVRAS_IGNORAR_CATEGORIA]
     nome_categoria = palavras[0] if palavras else "esta categoria"
+
+    categorias = _categorias_do_corredor(
+        Path(db_path), artigo.get("setor"), artigo.get("corredor_rua"), excluir=nome_categoria
+    )
 
     if perfil == "colaborador":
         linhas = [
@@ -621,20 +646,25 @@ def _resposta_categoria(
             marca = f" ({art.get('marca')})" if art.get("marca") else ""
             stock = f"linear {art.get('stock_linear', 0)} · armazém {art.get('stock_armazem', 0)}"
             linhas.append(f"- {art.get('nome_resumido', art['nome'])}{marca} — {stock}")
+        if categorias:
+            linhas.append("")
+            linhas.append(f"Outras categorias neste corredor: {', '.join(categorias)}")
         linhas.append(
             "Pesquise por um nome ou EAN específico para ver o preço e stock detalhado."
         )
-        return "\n".join(linhas)
+        return "\n".join(linhas), categorias
 
     nomes = ", ".join(art.get("nome_resumido", art.get("nome", "")) for art in relacionados[:4])
     resposta = (
         f"Encontrei {nome_categoria} no {zona}. "
         f"Itens relacionados neste corredor: {nomes}."
     )
+    if categorias:
+        resposta += f" Também encontra: {', '.join(categorias)}."
     if artigo.get("estado") == "sem_stock":
         resposta += " Alguns itens estão sem unidades disponíveis neste momento."
     resposta += " Pesquise por um nome ou marca específica para ver o preço e a localização exata."
-    return resposta
+    return resposta, categorias
 
 
 async def responder(
@@ -681,12 +711,14 @@ async def responder(
             "fontes": [],
             "alternativas": [],
             "usa_llm": False,
+            "categorias": [],
         }
 
     artigo: dict | None = None
     documentos: list[dict] = []
     alternativas: list[dict] = []
     zonas: list[str] = []
+    categorias: list[str] = []
     usa_llm = False
     respondeu_documentos = False
     zona_alvo = _zona_da_pergunta(termo_norm)
@@ -779,8 +811,8 @@ async def responder(
                 if relacionados:
                     zonas = _zona_do_artigo(artigo_aproximado)
                     documentos = []
-                    resposta = _resposta_categoria(
-                        perfil, alvo_busca, artigo_aproximado, relacionados
+                    resposta, categorias = _resposta_categoria(
+                        db_path, perfil, alvo_busca, artigo_aproximado, relacionados
                     )
                 else:
                     zonas = _zona_do_artigo(artigo_aproximado)
@@ -811,8 +843,8 @@ async def responder(
             if relacionados:
                 zonas = _zona_do_artigo(artigo_forte)
                 documentos = []
-                resposta = _resposta_categoria(
-                    perfil, alvo_busca, artigo_forte, relacionados
+                resposta, categorias = _resposta_categoria(
+                    db_path, perfil, alvo_busca, artigo_forte, relacionados
                 )
             else:
                 zonas = _zona_do_artigo(artigo_forte)
@@ -898,4 +930,5 @@ async def responder(
         ),
         "alternativas": alternativas,
         "usa_llm": usa_llm,
+        "categorias": categorias,
     }

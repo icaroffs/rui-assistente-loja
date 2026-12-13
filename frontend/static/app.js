@@ -360,6 +360,19 @@
       conteudo.appendChild(acoes);
     }
 
+    if (dados.categorias && dados.categorias.length) {
+      const categoriasAcoes = criar("div", "acoes");
+      const label = criar("div", "chips-label", "Também encontra neste corredor:");
+      categoriasAcoes.appendChild(label);
+      dados.categorias.forEach((categoria) => {
+        const botao = criar("button", "link-btn", categoria);
+        botao.type = "button";
+        botao.addEventListener("click", () => enviar(categoria));
+        categoriasAcoes.appendChild(botao);
+      });
+      conteudo.appendChild(categoriasAcoes);
+    }
+
     if (dados.alternativas && dados.alternativas.length) {
       const sugestoes = criar("div", "acoes");
       dados.alternativas.forEach((alternativa) => {
