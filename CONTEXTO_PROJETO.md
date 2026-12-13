@@ -27,8 +27,11 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (18)
+### Commits locais (21)
 ```
+efda1dd fix: resposta de categoria nao repete o setor nem categorias contidas nele (ex.: nao alimentar)
+e30888c fix: resposta de categoria nao repete o setor nem categorias genericas como nao alimentar
+732beb0 melhora: integra ficheiro JSON de sinonimos do retalho (760 termos) ao dicionario de pesquisa
 35f80b6 melhora: resposta de categoria mostra apenas o corredor, itens relacionados vao como botoes abaixo
 820f808 melhora: remove 'Nenhum dado sai da loja' do aviso de rede interna
 9a93141 melhora: texto da tela inicial mais claro (procure o produto na loja)

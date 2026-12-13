@@ -95,3 +95,6 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Commit `20e76ea`: fix — resposta de categoria nao renderiza cartao de produto unico
 - Commit `820f808`: melhora — remove 'Nenhum dado sai da loja' do aviso de rede interna
 - Commit `35f80b6`: melhora — resposta de categoria mostra apenas o corredor, itens relacionados vao como botoes abaixo
+- Commit `517f67f`: entrega — atualiza documentacao com 18 commits e resposta de categoria simplificada
+- Commit `732beb0`: melhora — integra ficheiro JSON de sinonimos do retalho (760 termos) ao dicionario de pesquisa
+- Commit `efda1dd`: fix — resposta de categoria nao repete o setor nem categorias contidas nele (ex.: nao alimentar)
