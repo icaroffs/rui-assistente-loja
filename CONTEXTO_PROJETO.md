@@ -27,13 +27,23 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (4)
+### Commits locais (6)
 ```
+e53e9fd fix: corrigir envio duplicado, aviso de campo vazio, atalho '/' e limpar EAN manual no scanner
+a20a2db fix: elimina duplicação do label 'Pesquisas recentes' no canto inferior (renderizado duas vezes)
+d4d2eff entrega: atualiza CONTEXTO_PROJETO.md e AI-LOG.md com estado do git e próximos passos
 c34becd documentacao: adiciona CONTEXTO_PROJETO.md e dados de catálogo (artigos.csv, setores_mapa.json, docs_loja)
 d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 896a674 interface mobile-first: index.html, estilo, app.js e planta SVG
 9f79467 estrutura base do projeto: backend, scripts, requisitos, README e manual
 ```
+
+### 🐛 Correções aplicadas nesta sessão
+- **Bug visual:** label "Pesquisas recentes" duplicado no canto inferior (renderizado 2×) — corrigido removendo o label estático do HTML (o JS cria-o apenas quando há pesquisas).
+- **Bug UX:** botão Enviar e input podiam ser acionados várias vezes enquanto a resposta carregava — agora ficam desativados durante a chamada à API e reativados depois.
+- **Bug UX:** enviar campo vazio era ignorado silenciosamente — agora mostra toast "Escreva o produto, a marca ou o código antes de enviar." e devolve o foco ao input.
+- **Melhoria:** atalho de teclado `/` foca o input de pesquisa (ignorado se já estiver a escrever num input).
+- **Melhoria:** campo de EAN manual do scanner é limpo após uma pesquisa bem-sucedida.
 
 ### Configuração Git
 - user.name: Icaro Estudos
