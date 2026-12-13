@@ -30,11 +30,13 @@ CREATE TABLE IF NOT EXISTS artigos (
     preco_pvp        REAL,
     estado           TEXT NOT NULL DEFAULT 'ativo'
                      CHECK (estado IN ('ativo', 'sem_stock', 'nao_trabalhado')),
-    atualizado_em    DATETIME
+    atualizado_em    DATETIME,
+    categoria        TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_artigos_codigo ON artigos(codigo_barras);
 CREATE INDEX IF NOT EXISTS idx_artigos_nome ON artigos(nome);
+CREATE INDEX IF NOT EXISTS idx_artigos_categoria ON artigos(categoria);
 
 CREATE TABLE IF NOT EXISTS logs_pesquisa (
     id_log              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -146,6 +148,11 @@ def ligar(db_path: Path | str) -> Iterator[sqlite3.Connection]:
 def garantir_esquema(db_path: Path | str) -> None:
     with ligar(db_path) as conn:
         conn.executescript(ESQUEMA)
+        # Migração: adicionar coluna categoria se não existir (bancos já criados)
+        colunas = [row[1] for row in conn.execute("PRAGMA table_info(artigos)").fetchall()]
+        if "categoria" not in colunas:
+            conn.execute("ALTER TABLE artigos ADD COLUMN categoria TEXT")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_artigos_categoria ON artigos(categoria)")
 
 
 def contar_artigos(db_path: Path | str) -> int:
@@ -158,6 +165,46 @@ def _inteiro(valor: str | None, padrao: int = 0) -> int:
         return int(float(str(valor).replace(",", ".")))
     except (TypeError, ValueError):
         return padrao
+
+
+def _categorizar_nome(nome: str, setor: str) -> str:
+    """Atribui uma categoria com base no nome do artigo e no setor."""
+    nome_lower = (nome or "").lower()
+    regras = [
+        (["fralda", "fraldas"], "Fraldas"),
+        (["toalhita", "toalhitas", "lenço umedecido"], "Toalhitas e Lenços"),
+        (["bebê", "bebe", "baby", "infantil"], "Bebé"),
+        (["absorvente", "proteção diária", "protetor"], "Higiene Feminina"),
+        (["papel higiénico", "papel higienico"], "Papel Higiénico"),
+        (["algodão", "algodao", "cotonete", "cotonetes"], "Higiene Pessoal"),
+        (["escova", "creme dental", "dentífrico", "dentifrico"], "Higiene Oral"),
+        (["sabonete", "shampoo", "xampu", "condicionador"], "Higiene Capilar"),
+        (["desodorante", "desodorizador"], "Desodorizantes"),
+        (["lâmina", "lâmina de barbear", "gilete"], "Barbear"),
+        (["detergente", "sabão", "sabao", "limpa", "desinfetante", "desinfectante"], "Limpeza"),
+        (["esponja", "palha de aço", "palha de aco"], "Limpeza"),
+        (["ambientador", "ar"], "Ambiente"),
+        (["ração", "raçao", "racao", "alimento p/cão", "alimento p/gato", "pet"], "Ração e Animais"),
+        (["areia", "areia sanitária", "areia sanitaria"], "Ração e Animais"),
+        (["leite", "iogurte", "iogurto", "queijo", "manteiga", "margarina"], "Laticínios"),
+        (["pão", "pao", "torrada", "biscoito", "bolacha", "cereais"], "Padaria e Mercearia"),
+        (["arroz", "massa", "massa de", "farinha", "açúcar", "acucar", "sal", "óleo", "oleo", "azeite"], "Mercearia"),
+        (["enlatado", "conserva", "atum", "salsicha", "presunto", "fiambre"], "Conservas e Charcutaria"),
+        (["sumo", "refrigerante", "água", "agua", "cerveja", "vinho", "espumante", "aguardente", "licor"], "Bebidas"),
+        (["pilha", "bateria"], "Eletricidade"),
+        (["lâmpada", "lampada", "iluminação", "iluminacao"], "Eletricidade"),
+    ]
+    for palavras, categoria in regras:
+        for palavra in palavras:
+            if palavra in nome_lower:
+                return categoria
+    if setor == "Setor Não Alimentar":
+        return "Não Alimentar"
+    if setor == "Setor Alimentar":
+        return "Alimentar"
+    if setor == "Garrafeira":
+        return "Bebidas"
+    return "Geral"
 
 
 def _decimal(valor: str | None) -> float | None:
@@ -197,8 +244,8 @@ def importar_csv(db_path: Path | str, csv_path: Path | str) -> dict:
                 INSERT INTO artigos (
                     id_artigo, codigo_barras, nome, marca, setor, corredor_rua,
                     modulo, prateleira, loc_simplificada, stock_linear, stock_armazem,
-                    preco_pvp, estado, atualizado_em
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    preco_pvp, estado, atualizado_em, categoria
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id_artigo) DO UPDATE SET
                     codigo_barras    = excluded.codigo_barras,
                     nome             = excluded.nome,
@@ -212,7 +259,8 @@ def importar_csv(db_path: Path | str, csv_path: Path | str) -> dict:
                     stock_armazem    = excluded.stock_armazem,
                     preco_pvp        = excluded.preco_pvp,
                     estado           = excluded.estado,
-                    atualizado_em    = excluded.atualizado_em
+                    atualizado_em    = excluded.atualizado_em,
+                    categoria        = excluded.categoria
                 """,
                 (
                     id_artigo,
@@ -229,6 +277,7 @@ def importar_csv(db_path: Path | str, csv_path: Path | str) -> dict:
                     _decimal(linha.get("preco_pvp")),
                     estado,
                     (linha.get("atualizado_em") or "").strip() or agora,
+                    _categorizar_nome(nome, setor),
                 ),
             )
             importados += 1
