@@ -666,8 +666,9 @@ def _resposta_categoria(
     nomes = ", ".join(art.get("nome_resumido", art.get("nome", "")) for art in relacionados[:4])
     resposta = (
         f"Encontrei {nome_categoria} no {zona}. "
-        f"Itens relacionados neste corredor: {nomes}."
     )
+    if categorias:
+        resposta += f" Também encontra: {', '.join(categorias)}."
     if artigo.get("estado") == "sem_stock":
         resposta += " Alguns itens estão sem unidades disponíveis neste momento."
     resposta += " Pesquise por um nome ou marca específica para ver o preço e a localização exata."
