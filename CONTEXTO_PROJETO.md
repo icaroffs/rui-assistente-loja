@@ -27,16 +27,17 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (12)
+### Commits locais (13)
 ```
+04b4018 fix: 'tenho' ignorado como categoria; botoes de categoria com estilo visual distinto
 b822119 melhora: esquema BD inclui coluna categoria, importacao CSV categoriza automaticamente
-0c022a5 melhora: coluna categoria na base, resposta mostra categorias do corredor e botões no frontend
-9bcc4e3 fix: remove 'onde' e artigos da resposta de categoria (ex.: 'onde ficam as fraldas' não diz mais 'Encontrei onde/as')
-8e142b8 melhora: resposta de categoria sem cartão do artigo e nomes resumidos dos itens relacionados
-5e10211 melhora: resposta de categoria para pesquisas genéricas (ex.: fraldas descartáveis mostra corredor NA6 e itens relacionados)
+0c022a5 melhora: coluna categoria na base, resposta mostra categorias do corredor e botoes no frontend
+9bcc4e3 fix: remove 'onde' e artigos da resposta de categoria (ex.: 'onde ficam as fraldas' nao diz mais 'Encontrei onde/as')
+8e142b8 melhora: resposta de categoria sem cartao do artigo e nomes resumidos dos itens relacionados
+5e10211 melhora: resposta de categoria para pesquisas genericas (ex.: fraldas descartaveis mostra corredor NA6 e itens relacionados)
 e53e9fd fix: corrigir envio duplicado, aviso de campo vazio, atalho '/' e limpar EAN manual no scanner
-a20a2db fix: elimina duplicação do label 'Pesquisas recentes' no canto inferior (renderizado duas vezes)
-d4d2eff entrega: atualiza CONTEXTO_PROJETO.md e AI-LOG.md com estado do git e próximos passos
+a20a2db fix: elimina duplicacao do label 'Pesquisas recentes' no canto inferior (renderizado duas vezes)
+d4d2eff entrega: atualiza CONTEXTO_PROJETO.md e AI-LOG.md com estado do git e proximos passos
 c34becd documentacao: adiciona CONTEXTO_PROJETO.md e dados de catálogo (artigos.csv, setores_mapa.json, docs_loja)
 d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 896a674 interface mobile-first: index.html, estilo, app.js e planta SVG
@@ -53,6 +54,8 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Fix (UX):** "onde" e artigos (o/a/os/as) não aparecem mais como nome da categoria na resposta.
 - **Nova funcionalidade:** coluna `categoria` adicionada à tabela `artigos` (populada com 1883 artigos). Pesquisas de categoria agora mostram as outras categorias disponíveis no mesmo corredor (ex.: "Também encontra: Fraldas, Não Alimentar, Toalhitas e Lenços"). Frontend renderiza botões de categoria que disparam nova pesquisa ao clicar.
 - **Persistência:** esquema BD cria coluna `categoria` automaticamente; importação CSV categoriza artigos novos.
+- **Fix (UX):** "tenho", "tenha", "tenham", "ter" ignorados como nome de categoria (ex.: "tenho fraldas" responde "Encontrei fraldas...").
+- **Visual (CSS):** botões de categoria com fundo verde-claro distinto para destacar como elementos clicáveis.
 
 ### Configuração Git
 - user.name: Icaro Estudos

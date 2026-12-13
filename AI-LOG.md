@@ -90,3 +90,4 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Commit `9bcc4e3`: fix — remove 'onde' e artigos da resposta de categoria (ex.: 'onde ficam as fraldas' não diz mais 'Encontrei onde/as')
 - Commit `0c022a5`: melhora — coluna categoria na base, resposta mostra categorias do corredor e botões no frontend
 - Commit `b822119`: melhora — esquema BD inclui coluna categoria, importacao CSV categoriza automaticamente
+- Commit `04b4018`: fix — 'tenho' ignorado como categoria; botoes de categoria com estilo visual distinto
