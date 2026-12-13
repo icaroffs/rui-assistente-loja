@@ -1,0 +1,285 @@
+{
+  "imagem": "static/planta_loja.svg",
+  "viewBox": [1000, 700],
+  "legenda": {
+    "garrafeira": "#7b1fa2",
+    "alimentar": "#1976d2",
+    "nao_alimentar": "#f57c00",
+    "charcutaria": "#c2185b",
+    "congelados": "#0288d1",
+    "frescos": "#2e7d32",
+    "apoio": "#607d8b"
+  },
+  "zonas": [
+    {
+      "codigo": "Armazém",
+      "nome": "Armazém Principal",
+      "setor": "Armazém Principal",
+      "grupo": "apoio",
+      "cor": "#607d8b",
+      "x": 4.0, "y": 5.71, "width": 20.0, "height": 8.57,
+      "referencia": "Zona de acesso reservado a colaboradores, na parede de fundo."
+    },
+    {
+      "codigo": "Receção",
+      "nome": "Receção de Encomendas / Cargas",
+      "setor": "Receção de Encomendas / Cargas",
+      "grupo": "apoio",
+      "cor": "#607d8b",
+      "x": 25.0, "y": 5.71, "width": 19.0, "height": 8.57,
+      "referencia": "Portão de cargas no topo da loja, junto ao armazém."
+    },
+    {
+      "codigo": "CH1",
+      "nome": "Charcutaria — Corredor CH1",
+      "setor": "Charcutaria",
+      "grupo": "charcutaria",
+      "cor": "#c2185b",
+      "x": 46.0, "y": 5.71, "width": 11.0, "height": 12.86,
+      "referencia": "Balcões de charcutaria no topo, lado direito."
+    },
+    {
+      "codigo": "CH2",
+      "nome": "Charcutaria — Corredor CH2",
+      "setor": "Charcutaria",
+      "grupo": "charcutaria",
+      "cor": "#c2185b",
+      "x": 58.0, "y": 5.71, "width": 11.0, "height": 12.86,
+      "referencia": "Balcões de charcutaria no topo, lado direito."
+    },
+    {
+      "codigo": "CH3",
+      "nome": "Charcutaria — Corredor CH3",
+      "setor": "Charcutaria",
+      "grupo": "charcutaria",
+      "cor": "#c2185b",
+      "x": 70.0, "y": 5.71, "width": 11.0, "height": 12.86,
+      "referencia": "Balcões de charcutaria no topo, lado direito."
+    },
+    {
+      "codigo": "Atendimento",
+      "nome": "Atendimento ao Cliente",
+      "setor": "Atendimento",
+      "grupo": "apoio",
+      "cor": "#607d8b",
+      "x": 82.0, "y": 5.71, "width": 14.0, "height": 12.86,
+      "referencia": "Balcão de atendimento no canto superior direito."
+    },
+    {
+      "codigo": "G1",
+      "nome": "Garrafeira — Corredor G1",
+      "setor": "Garrafeira",
+      "grupo": "garrafeira",
+      "cor": "#7b1fa2",
+      "x": 4.0, "y": 25.71, "width": 20.0, "height": 6.43,
+      "referencia": "Primeiro corredor da garrafeira, do lado esquerdo da loja."
+    },
+    {
+      "codigo": "G2",
+      "nome": "Garrafeira — Corredor G2",
+      "setor": "Garrafeira",
+      "grupo": "garrafeira",
+      "cor": "#7b1fa2",
+      "x": 4.0, "y": 35.0, "width": 20.0, "height": 6.43,
+      "referencia": "Segundo corredor da garrafeira, do lado esquerdo da loja."
+    },
+    {
+      "codigo": "G3",
+      "nome": "Garrafeira — Corredor G3",
+      "setor": "Garrafeira",
+      "grupo": "garrafeira",
+      "cor": "#7b1fa2",
+      "x": 4.0, "y": 44.29, "width": 20.0, "height": 6.43,
+      "referencia": "Terceiro corredor da garrafeira, do lado esquerdo da loja."
+    },
+    {
+      "codigo": "G4",
+      "nome": "Garrafeira — Corredor G4",
+      "setor": "Garrafeira",
+      "grupo": "garrafeira",
+      "cor": "#7b1fa2",
+      "x": 4.0, "y": 53.57, "width": 20.0, "height": 6.43,
+      "referencia": "Quarto corredor da garrafeira, do lado esquerdo da loja."
+    },
+    {
+      "codigo": "A1",
+      "nome": "Setor Alimentar — Corredor A1",
+      "setor": "Setor Alimentar",
+      "grupo": "alimentar",
+      "cor": "#1976d2",
+      "x": 30.0, "y": 25.71, "width": 30.0, "height": 5.43,
+      "referencia": "Primeiro corredor do setor alimentar, a seguir à garrafeira."
+    },
+    {
+      "codigo": "A2",
+      "nome": "Setor Alimentar — Corredor A2",
+      "setor": "Setor Alimentar",
+      "grupo": "alimentar",
+      "cor": "#1976d2",
+      "x": 30.0, "y": 32.29, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de mercearia e conservas, ao centro da loja."
+    },
+    {
+      "codigo": "A3",
+      "nome": "Setor Alimentar — Corredor A3",
+      "setor": "Setor Alimentar",
+      "grupo": "alimentar",
+      "cor": "#1976d2",
+      "x": 30.0, "y": 38.86, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de cereais, bolachas, café e chá, ao centro da loja."
+    },
+    {
+      "codigo": "A4",
+      "nome": "Setor Alimentar — Corredor A4",
+      "setor": "Setor Alimentar",
+      "grupo": "alimentar",
+      "cor": "#1976d2",
+      "x": 30.0, "y": 45.43, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de laticínios e ovos, ao centro da loja."
+    },
+    {
+      "codigo": "A5",
+      "nome": "Setor Alimentar — Corredor A5",
+      "setor": "Setor Alimentar",
+      "grupo": "alimentar",
+      "cor": "#1976d2",
+      "x": 30.0, "y": 52.0, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de açúcar, farinha, sal, vinagre e mel."
+    },
+    {
+      "codigo": "A6",
+      "nome": "Setor Alimentar — Corredor A6",
+      "setor": "Setor Alimentar",
+      "grupo": "alimentar",
+      "cor": "#1976d2",
+      "x": 30.0, "y": 58.57, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de águas, sumos, refrigerantes e cerveja."
+    },
+    {
+      "codigo": "NA1",
+      "nome": "Setor Não Alimentar — Corredor NA1",
+      "setor": "Setor Não Alimentar",
+      "grupo": "nao_alimentar",
+      "cor": "#f57c00",
+      "x": 66.0, "y": 25.71, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de detergentes e limpeza, do lado direito da loja."
+    },
+    {
+      "codigo": "NA2",
+      "nome": "Setor Não Alimentar — Corredor NA2",
+      "setor": "Setor Não Alimentar",
+      "grupo": "nao_alimentar",
+      "cor": "#f57c00",
+      "x": 66.0, "y": 32.29, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de papel e higiene doméstica, do lado direito da loja."
+    },
+    {
+      "codigo": "NA3",
+      "nome": "Setor Não Alimentar — Corredor NA3",
+      "setor": "Setor Não Alimentar",
+      "grupo": "nao_alimentar",
+      "cor": "#f57c00",
+      "x": 66.0, "y": 38.86, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de higiene pessoal, do lado direito da loja."
+    },
+    {
+      "codigo": "NA4",
+      "nome": "Setor Não Alimentar — Corredor NA4",
+      "setor": "Setor Não Alimentar",
+      "grupo": "nao_alimentar",
+      "cor": "#f57c00",
+      "x": 66.0, "y": 45.43, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de bricolage e iluminação, do lado direito da loja."
+    },
+    {
+      "codigo": "NA5",
+      "nome": "Setor Não Alimentar — Corredor NA5",
+      "setor": "Setor Não Alimentar",
+      "grupo": "nao_alimentar",
+      "cor": "#f57c00",
+      "x": 66.0, "y": 52.0, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de animais de companhia, do lado direito da loja."
+    },
+    {
+      "codigo": "NA6",
+      "nome": "Setor Não Alimentar — Corredor NA6",
+      "setor": "Setor Não Alimentar",
+      "grupo": "nao_alimentar",
+      "cor": "#f57c00",
+      "x": 66.0, "y": 58.57, "width": 30.0, "height": 5.43,
+      "referencia": "Corredor de papelaria e bebé, do lado direito da loja."
+    },
+    {
+      "codigo": "C1",
+      "nome": "Congelados — Corredor C1",
+      "setor": "Congelados",
+      "grupo": "congelados",
+      "cor": "#0288d1",
+      "x": 66.0, "y": 70.0, "width": 14.0, "height": 10.0,
+      "referencia": "Arcadores de congelados salgados, abaixo do não alimentar."
+    },
+    {
+      "codigo": "C2",
+      "nome": "Congelados — Corredor C2",
+      "setor": "Congelados",
+      "grupo": "congelados",
+      "cor": "#0288d1",
+      "x": 81.0, "y": 70.0, "width": 14.0, "height": 10.0,
+      "referencia": "Arcadores de gelados e pescado congelado, canto inferior direito."
+    },
+    {
+      "codigo": "Padaria",
+      "nome": "Padaria & Pastelaria",
+      "setor": "Padaria & Pastelaria",
+      "grupo": "frescos",
+      "cor": "#2e7d32",
+      "x": 4.0, "y": 68.57, "width": 18.0, "height": 17.14,
+      "referencia": "Espaço aberto de frescos, canto inferior esquerdo."
+    },
+    {
+      "codigo": "Frutaria",
+      "nome": "Frutaria & Legumes",
+      "setor": "Frutaria & Legumes",
+      "grupo": "frescos",
+      "cor": "#2e7d32",
+      "x": 24.0, "y": 68.57, "width": 18.0, "height": 17.14,
+      "referencia": "Espaço aberto de frescos, junto à padaria."
+    },
+    {
+      "codigo": "Peixaria",
+      "nome": "Peixaria",
+      "setor": "Peixaria",
+      "grupo": "frescos",
+      "cor": "#2e7d32",
+      "x": 44.0, "y": 68.57, "width": 18.0, "height": 17.14,
+      "referencia": "Espaço aberto de frescos, junto à frutaria, antes das caixas."
+    },
+    {
+      "codigo": "Entrada",
+      "nome": "Entrada da Loja",
+      "setor": "Entrada",
+      "grupo": "apoio",
+      "cor": "#607d8b",
+      "x": 20.0, "y": 91.43, "width": 14.0, "height": 7.14,
+      "referencia": "Portas de entrada automáticas, na frente da loja."
+    },
+    {
+      "codigo": "Caixas",
+      "nome": "Caixas",
+      "setor": "Caixas",
+      "grupo": "apoio",
+      "cor": "#607d8b",
+      "x": 44.0, "y": 90.0, "width": 20.0, "height": 8.57,
+      "referencia": "Linhas de caixa na frente da loja, entre a entrada e a saída."
+    },
+    {
+      "codigo": "Saída",
+      "nome": "Saída da Loja",
+      "setor": "Saída",
+      "grupo": "apoio",
+      "cor": "#607d8b",
+      "x": 70.0, "y": 91.43, "width": 14.0, "height": 7.14,
+      "referencia": "Portas de saída automáticas, à direita das caixas."
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+# 📋 CONTEXTO DO PROJETO — Rui — Assistente de Localização de Produtos
+**Data:** 12/12/2026 | **Entrega:** 15/12/2026 (aula) | **Curso:** UC00623
+
+## 📁 Localização do projeto
+`C:\Users\icaro\OneDrive\Documents\Icaro Estudos\EISnt\UC00623\Assistente_loja`
+
+## ✅ Estado atual do código
+
+### Funcionalidades implementadas
+- Cascata de pesquisa: código de barras → SQLite → RapidFuzz → RAG (FAISS) → Ollama
+- Perfis RBAC: Cliente (sem login, sem stock exato) e Colaborador (PIN `1234`, stocks, PVP, logs)
+- Planta interativa em SVG com destaque pulsante da zona
+- Leitor de código de barras (BarcodeDetector + introdução manual)
+- Interface mobile-first, tema verde para o cliente, personagem Rui (avatar/hero/favicon)
+- Rui reconhece o próprio nome ("rui", "olá rui", "bom dia Rui")
+- PWA: manifest.json, sw.js, ícones 192×192/512×512, registo de Service Worker
+- Histórico de pesquisas do cliente (localStorage, max 6 entradas)
+- Sinónimos: biscoito↔bolacha, cao↔racao, gato↔gatos, pet↔cao
+- Painel de logs e exportação CSV (colaborador)
+- Degradação graciosa sem Ollama/FAISS
+
+### Dados
+- Base: `data/loja_rui.db` — 1.883 artigos (106 demo + 1.777 importados Recheio)
+- Staging: `data/staging_catalogo_recheio.csv` (1.777 artigos)
+- Backups: `data/backups/`
+- Logs de pesquisa: limpos (0 registos)
+
+## 🐙 Git / GitHub
+
+### Commits locais (3)
+```
+d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
+896a674 interface mobile-first: index.html, estilo, app.js e planta SVG
+9f79467 estrutura base do projeto: backend, scripts, requisitos, README e manual
+```
+
+### Configuração Git
+- user.name: Icaro Estudos
+- user.email: icaro.estudos@email.com
+- Repositório: inicializado localmente (não tem remote ainda)
+
+### ⏳ PENDENTE — Criar repositório no GitHub e fazer push
+```bat
+git remote add origin https://github.com/<SEU-USER>/rui-assistente-loja.git
+git branch -M main
+git push -u origin main
+```
+
+### ⏳ PENDENTE — Adicionar professor como colaborador
+No GitHub: Settings → Collaborators → Add people → `rsilva1977` (obrigatório para avaliação)
+
+## 📝 Entregáveis UC00623 — Estado
+
+| Entregável | Estado |
+|---|---|
+| Código fonte completo | ✅ |
+| README.md com ferramenta de IA (OpenCode) | ✅ Atualizado |
+| AI-LOG.md (diário IA) | ✅ Criado |
+| .gitignore | ✅ Existe |
+| Git com commits evolutivos | ✅ 3 commits locais |
+| Repositório público GitHub | ❌ Não criado ainda |
+| Professor rsilva1977 como colaborador | ❌ Não adicionado |
+| Submissão no Moodle (ZIP + link) | ❌ Não feita |
+| Demonstração ao vivo (15/12/2026) | ❌ Não preparada |
+
+## 🚀 Como arrancar o projeto
+
+```bat
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+Ou duplo clique em `start.bat`
+
+Aceder: `http://localhost:8000`  
+PIN colaborador: `1234`  
+LLM: desativado por defeito nos testes (`RUI_USAR_LLM=0`)
+
+## 🧪 Testes validados
+- `scripts/_teste_api.py`: 38 verificações OK (anteriormente)
+- Teste móvel Playwright: 5 chips, 1 zona ativa, sem overflow, sem erros
+- PWA: /manifest.json, /sw.js, ícones com status 200
+- Sinónimos e saídas do Rui: funcionando
+
+## 📌 Próximos passos (amanhã)
+1. Criar repo público no GitHub e fazer push
+2. Adicionar rsilva1977 como colaborador
+3. Fazer ZIP para Moodle (excluir .venv/, data/loja_rui.db, data/backups/, data/staging_*.csv)
+4. Submeter no Moodle com link do repo + nome
+5. Ensaio da demonstração (10 min)
+
+## 🛠️ Ficheiros-chave
+- `backend/main.py` — API FastAPI, rotas PWA
+- `backend/search.py` — cascata de pesquisa, deteção do nome "rui"
+- `backend/database.py` — SQLite, sinónimos (_SINONIMOS), vocabulário
+- `frontend/index.html` — HTML com manifest, meta PWA, registo SW
+- `frontend/static/app.js` — lógica frontend, histórico pesquisas
+- `frontend/static/style.css` — tema verde, layout
+- `frontend/static/manifest.json` — manifesto PWA
+- `frontend/static/sw.js` — service worker
+- `AI-LOG.md` — diário IA
+- `README.md` — documentação + ferramenta IA

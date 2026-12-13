@@ -1,0 +1,107 @@
+id_artigo,codigo_barras,nome,marca,setor,corredor_rua,modulo,prateleira,loc_simplificada,stock_linear,stock_armazem,preco_pvp,estado,atualizado_em
+ART0001,5600000000014,Vinho Tinto Douro Reserva,Quinta do Crasto,Garrafeira,G1,M1,P2,"Setor Garrafeira, Corredor G1",6,4,12.99,ativo,2026-12-12 09:00:00
+ART0002,5600000000021,Vinho Verde Loureiro,Quinta da Aveleda,Garrafeira,G1,M2,P1,"Setor Garrafeira, Corredor G1",8,12,5.49,ativo,2026-12-12 09:00:00
+ART0003,5600000000038,Vinho Branco Alentejano,Herdade do Esporão,Garrafeira,G1,M3,P2,"Setor Garrafeira, Corredor G1",4,6,8.99,ativo,2026-12-12 09:00:00
+ART0004,5600000000045,Vinho Tinto Alentejo Colheita,Monte Velho,Garrafeira,G1,M4,P1,"Setor Garrafeira, Corredor G1",10,8,6.99,ativo,2026-12-12 09:00:00
+ART0005,5600000000052,Espumante Bruto Reserva,Murganheira,Garrafeira,G2,M1,P1,"Setor Garrafeira, Corredor G2",3,6,14.99,ativo,2026-12-12 09:00:00
+ART0006,5600000000069,Vinho Rosé,Mateus,Garrafeira,G2,M2,P2,"Setor Garrafeira, Corredor G2",12,10,4.99,ativo,2026-12-12 09:00:00
+ART0007,5600000000076,Sangria Branca,Real Sangria,Garrafeira,G2,M3,P1,"Setor Garrafeira, Corredor G2",5,0,3.99,ativo,2026-12-12 09:00:00
+ART0008,5600000000083,Vinho Tinto Reserva Especial,Quinta dos Avós,Garrafeira,G2,M4,P2,"Setor Garrafeira, Corredor G2",0,0,17.99,nao_trabalhado,2026-12-12 09:00:00
+ART0009,5600000000090,Whisky Escocês 12 Anos,Johnnie Walker,Garrafeira,G3,M1,P2,"Setor Garrafeira, Corredor G3",2,3,32.99,ativo,2026-12-12 09:00:00
+ART0010,5600000000106,Gin London Dry,Bombay Sapphire,Garrafeira,G3,M2,P1,"Setor Garrafeira, Corredor G3",4,4,24.99,ativo,2026-12-12 09:00:00
+ART0011,5600000000113,Vodka Premium,Absolut,Garrafeira,G3,M3,P2,"Setor Garrafeira, Corredor G3",6,6,18.99,ativo,2026-12-12 09:00:00
+ART0012,5600000000120,Rum Branco,Bacardi,Garrafeira,G3,M4,P1,"Setor Garrafeira, Corredor G3",3,5,16.99,ativo,2026-12-12 09:00:00
+ART0013,5600000000137,Gin Tónico Premium,Nordés,Garrafeira,G3,M5,P2,"Setor Garrafeira, Corredor G3",0,0,29.99,nao_trabalhado,2026-12-12 09:00:00
+ART0014,5600000000144,Licor Beirão,Licor Beirão,Garrafeira,G4,M1,P1,"Setor Garrafeira, Corredor G4",5,8,15.49,ativo,2026-12-12 09:00:00
+ART0015,5600000000151,Aguardente de Medronho,Medronho do Convento,Garrafeira,G4,M2,P2,"Setor Garrafeira, Corredor G4",2,2,24.99,ativo,2026-12-12 09:00:00
+ART0016,5600000000168,Vinho do Porto Tawny,Ramos Pinto,Garrafeira,G4,M3,P1,"Setor Garrafeira, Corredor G4",4,3,12.99,ativo,2026-12-12 09:00:00
+ART0017,5600000000175,Moscatel de Setúbal,José Maria da Fonseca,Garrafeira,G4,M4,P2,"Setor Garrafeira, Corredor G4",3,2,9.99,ativo,2026-12-12 09:00:00
+ART0018,5600000000182,Arroz Agulha 1kg,Cigala,Setor Alimentar,A1,M1,P1,"Setor Alimentar, Corredor A1",24,30,1.29,ativo,2026-12-12 09:00:00
+ART0019,5600000000199,Massa Esparguete 500g,Milaneza,Setor Alimentar,A1,M2,P2,"Setor Alimentar, Corredor A1",30,24,0.89,ativo,2026-12-12 09:00:00
+ART0020,5600000000205,Massa Penne 500g,Barilla,Setor Alimentar,A1,M3,P1,"Setor Alimentar, Corredor A1",18,12,1.19,ativo,2026-12-12 09:00:00
+ART0021,5600000000212,Azeite Virgem Extra 750ml,Oliveira da Serra,Setor Alimentar,A1,M4,P2,"Setor Alimentar, Corredor A1",15,20,7.49,ativo,2026-12-12 09:00:00
+ART0022,5600000000229,Óleo Girassol 1L,Fula,Setor Alimentar,A1,M5,P1,"Setor Alimentar, Corredor A1",12,18,2.19,ativo,2026-12-12 09:00:00
+ART0023,5600000000236,Atum em Óleo 3x80g,Ramirez,Setor Alimentar,A2,M1,P1,"Setor Alimentar, Corredor A2",20,25,2.49,ativo,2026-12-12 09:00:00
+ART0024,5600000000243,Salsichas de Frango,Nobre,Setor Alimentar,A2,M2,P2,"Setor Alimentar, Corredor A2",16,20,1.89,ativo,2026-12-12 09:00:00
+ART0025,5600000000250,Grão-de-bico 400g,Guloso,Setor Alimentar,A2,M3,P1,"Setor Alimentar, Corredor A2",14,10,0.99,ativo,2026-12-12 09:00:00
+ART0026,5600000000267,Feijão Manteiga 400g,Guloso,Setor Alimentar,A2,M4,P2,"Setor Alimentar, Corredor A2",12,10,1.09,ativo,2026-12-12 09:00:00
+ART0027,5600000000274,Milho Doce 300g,Bonduelle,Setor Alimentar,A2,M5,P1,"Setor Alimentar, Corredor A2",10,8,1.29,ativo,2026-12-12 09:00:00
+ART0028,5600000000281,Cereais Corn Flakes 500g,Kellogg's,Setor Alimentar,A3,M1,P2,"Setor Alimentar, Corredor A3",14,16,2.49,ativo,2026-12-12 09:00:00
+ART0029,5600000000298,Bolachas Maria 200g,Cuétara,Setor Alimentar,A3,M2,P1,"Setor Alimentar, Corredor A3",22,20,1.39,ativo,2026-12-12 09:00:00
+ART0030,5600000000304,Bolachas de Chocolate 200g,Oreo,Setor Alimentar,A3,M3,P2,"Setor Alimentar, Corredor A3",18,14,1.59,ativo,2026-12-12 09:00:00
+ART0031,5600000000311,Café Moído 250g,Delta,Setor Alimentar,A3,M4,P1,"Setor Alimentar, Corredor A3",25,30,3.29,ativo,2026-12-12 09:00:00
+ART0032,5600000000328,Chá Preto 25 Saquetas,Tetley,Setor Alimentar,A3,M5,P2,"Setor Alimentar, Corredor A3",12,10,1.99,ativo,2026-12-12 09:00:00
+ART0033,5600000000335,Leite Meio-Gordo 1L,Mimosa,Setor Alimentar,A4,M1,P1,"Setor Alimentar, Corredor A4",0,30,0.99,sem_stock,2026-12-12 09:00:00
+ART0034,5600000000342,Iogurte Natural 4x125g,Danone,Setor Alimentar,A4,M2,P2,"Setor Alimentar, Corredor A4",20,24,2.29,ativo,2026-12-12 09:00:00
+ART0035,5600000000359,Manteiga 250g,Lurpak,Setor Alimentar,A4,M3,P1,"Setor Alimentar, Corredor A4",10,12,3.49,ativo,2026-12-12 09:00:00
+ART0036,5600000000366,Queijo Flamengo Fatiado 200g,Limiano,Setor Alimentar,A4,M4,P2,"Setor Alimentar, Corredor A4",12,10,2.79,ativo,2026-12-12 09:00:00
+ART0037,5600000000373,Ovos M 12 Unidades,Ovos do Dia,Setor Alimentar,A4,M5,P1,"Setor Alimentar, Corredor A4",18,20,2.99,ativo,2026-12-12 09:00:00
+ART0038,5600000000380,Manteiga de Amêndoa 250g,Calve,Setor Alimentar,A4,M6,P2,"Setor Alimentar, Corredor A4",0,0,5.49,nao_trabalhado,2026-12-12 09:00:00
+ART0039,5600000000397,Açúcar Branco 1kg,Sidul,Setor Alimentar,A5,M1,P1,"Setor Alimentar, Corredor A5",20,25,1.19,ativo,2026-12-12 09:00:00
+ART0040,5600000000403,Farinha de Trigo 1kg,Espiga,Setor Alimentar,A5,M2,P2,"Setor Alimentar, Corredor A5",15,18,0.89,ativo,2026-12-12 09:00:00
+ART0041,5600000000410,Sal Fino 1kg,Salmarim,Setor Alimentar,A5,M3,P1,"Setor Alimentar, Corredor A5",14,16,0.69,ativo,2026-12-12 09:00:00
+ART0042,5600000000427,Vinagre de Vinho 500ml,Castelo,Setor Alimentar,A5,M4,P2,"Setor Alimentar, Corredor A5",10,8,1.09,ativo,2026-12-12 09:00:00
+ART0043,5600000000434,Mel de Flores 500g,Mel do Ribatejo,Setor Alimentar,A5,M5,P1,"Setor Alimentar, Corredor A5",6,6,4.49,ativo,2026-12-12 09:00:00
+ART0044,5600000000441,"Água Mineral 1,5L",Vitalis,Setor Alimentar,A6,M1,P1,"Setor Alimentar, Corredor A6",0,40,0.59,sem_stock,2026-12-12 09:00:00
+ART0045,5600000000458,Sumo de Laranja 1L,Compal,Setor Alimentar,A6,M2,P2,"Setor Alimentar, Corredor A6",24,30,1.49,ativo,2026-12-12 09:00:00
+ART0046,5600000000465,"Refrigerante Cola 1,5L",Coca-Cola,Setor Alimentar,A6,M3,P1,"Setor Alimentar, Corredor A6",30,36,1.79,ativo,2026-12-12 09:00:00
+ART0047,5600000000472,Cerveja Lager 6x33cl,Super Bock,Setor Alimentar,A6,M4,P2,"Setor Alimentar, Corredor A6",18,24,3.99,ativo,2026-12-12 09:00:00
+ART0048,5600000000489,Bebida Energética 250ml,Red Bull,Setor Alimentar,A6,M5,P1,"Setor Alimentar, Corredor A6",15,12,1.49,ativo,2026-12-12 09:00:00
+ART0049,5600000000496,Detergente Roupa 3L,Skip,Setor Não Alimentar,NA1,M1,P1,"Setor Não Alimentar, Corredor NA1",10,12,8.99,ativo,2026-12-12 09:00:00
+ART0050,5600000000502,"Amaciador Roupa 1,5L",Comfort,Setor Não Alimentar,NA1,M2,P2,"Setor Não Alimentar, Corredor NA1",8,10,4.99,ativo,2026-12-12 09:00:00
+ART0051,5600000000519,Lixívia 2L,Neoblanc,Setor Não Alimentar,NA1,M3,P1,"Setor Não Alimentar, Corredor NA1",12,14,2.49,ativo,2026-12-12 09:00:00
+ART0052,5600000000526,Detergente Loiça 1L,Fairy,Setor Não Alimentar,NA1,M4,P2,"Setor Não Alimentar, Corredor NA1",14,16,2.99,ativo,2026-12-12 09:00:00
+ART0053,5600000000533,Papel Higiénico 12 Rolos,Renova,Setor Não Alimentar,NA2,M1,P1,"Setor Não Alimentar, Corredor NA2",16,20,5.99,ativo,2026-12-12 09:00:00
+ART0054,5600000000540,Guardanapos 100 Unidades,Renova,Setor Não Alimentar,NA2,M2,P2,"Setor Não Alimentar, Corredor NA2",12,10,1.49,ativo,2026-12-12 09:00:00
+ART0055,5600000000557,Sacos do Lixo 30L,Plasutil,Setor Não Alimentar,NA2,M3,P1,"Setor Não Alimentar, Corredor NA2",14,12,1.99,ativo,2026-12-12 09:00:00
+ART0056,5600000000564,Papel de Cozinha 2 Rolos,Scottex,Setor Não Alimentar,NA2,M4,P2,"Setor Não Alimentar, Corredor NA2",10,8,2.49,ativo,2026-12-12 09:00:00
+ART0057,5600000000571,Shampoo 400ml,Pantene,Setor Não Alimentar,NA3,M1,P1,"Setor Não Alimentar, Corredor NA3",8,10,4.49,ativo,2026-12-12 09:00:00
+ART0058,5600000000588,Gel de Banho 500ml,Nivea,Setor Não Alimentar,NA3,M2,P2,"Setor Não Alimentar, Corredor NA3",10,12,3.49,ativo,2026-12-12 09:00:00
+ART0059,5600000000595,Pasta de Dentes 75ml,Colgate,Setor Não Alimentar,NA3,M3,P1,"Setor Não Alimentar, Corredor NA3",15,18,2.29,ativo,2026-12-12 09:00:00
+ART0060,5600000000601,Sabonete 100g,Dove,Setor Não Alimentar,NA3,M4,P2,"Setor Não Alimentar, Corredor NA3",12,14,1.19,ativo,2026-12-12 09:00:00
+ART0061,5600000000618,Lâmpada LED E27 9W,Philips,Setor Não Alimentar,NA4,M1,P1,"Setor Não Alimentar, Corredor NA4",6,8,3.99,ativo,2026-12-12 09:00:00
+ART0062,5600000000625,Pilhas AA 4 Unidades,Duracell,Setor Não Alimentar,NA4,M2,P2,"Setor Não Alimentar, Corredor NA4",10,12,4.49,ativo,2026-12-12 09:00:00
+ART0063,5600000000632,Fita Adesiva 50m,Tesa,Setor Não Alimentar,NA4,M3,P1,"Setor Não Alimentar, Corredor NA4",8,6,2.49,ativo,2026-12-12 09:00:00
+ART0064,5600000000649,Cola Universal 20ml,UHU,Setor Não Alimentar,NA4,M4,P2,"Setor Não Alimentar, Corredor NA4",6,8,1.99,ativo,2026-12-12 09:00:00
+ART0065,5600000000656,"Ração Gato Adulto 1,5kg",Whiskas,Setor Não Alimentar,NA5,M1,P1,"Setor Não Alimentar, Corredor NA5",6,6,6.99,ativo,2026-12-12 09:00:00
+ART0066,5600000000663,Ração Cão Adulto 3kg,Pedigree,Setor Não Alimentar,NA5,M2,P2,"Setor Não Alimentar, Corredor NA5",5,5,9.99,ativo,2026-12-12 09:00:00
+ART0067,5600000000670,Areia para Gato 5L,Sanicat,Setor Não Alimentar,NA5,M3,P1,"Setor Não Alimentar, Corredor NA5",7,5,4.49,ativo,2026-12-12 09:00:00
+ART0068,5600000000687,Caderno A4 80 Folhas,Oxford,Setor Não Alimentar,NA6,M1,P2,"Setor Não Alimentar, Corredor NA6",10,12,2.49,ativo,2026-12-12 09:00:00
+ART0069,5600000000694,Canetas 4 Cores,Bic,Setor Não Alimentar,NA6,M2,P1,"Setor Não Alimentar, Corredor NA6",12,10,2.99,ativo,2026-12-12 09:00:00
+ART0070,5600000000700,Fraldas Tamanho 3 50 Unidades,Pampers,Setor Não Alimentar,NA6,M3,P2,"Setor Não Alimentar, Corredor NA6",8,10,12.99,ativo,2026-12-12 09:00:00
+ART0071,5600000000717,Toalhitas 72 Unidades,Huggies,Setor Não Alimentar,NA6,M4,P1,"Setor Não Alimentar, Corredor NA6",10,12,2.29,ativo,2026-12-12 09:00:00
+ART0072,5600000000724,Presunto Fatiado 100g,Nobre,Charcutaria,CH1,M1,P1,"Setor Charcutaria, Corredor CH1",8,6,3.49,ativo,2026-12-12 09:00:00
+ART0073,5600000000731,Queijo Curado Fatiado 150g,Serra da Estrela,Charcutaria,CH1,M2,P2,"Setor Charcutaria, Corredor CH1",6,4,4.99,ativo,2026-12-12 09:00:00
+ART0074,5600000000748,Chouriço de Carne 250g,Charcutaria do Minho,Charcutaria,CH1,M3,P1,"Setor Charcutaria, Corredor CH1",10,8,3.99,ativo,2026-12-12 09:00:00
+ART0075,5600000000755,Paio Fatiado 100g,Nobre,Charcutaria,CH1,M4,P2,"Setor Charcutaria, Corredor CH1",6,4,2.99,ativo,2026-12-12 09:00:00
+ART0076,5600000000762,Fiambre de Frango 200g,Nobre,Charcutaria,CH2,M1,P1,"Setor Charcutaria, Corredor CH2",12,10,2.49,ativo,2026-12-12 09:00:00
+ART0077,5600000000779,Mortadela 200g,Nobre,Charcutaria,CH2,M2,P2,"Setor Charcutaria, Corredor CH2",8,6,1.99,ativo,2026-12-12 09:00:00
+ART0078,5600000000786,Salsichas Frankfurt 5 Unidades,Nobre,Charcutaria,CH2,M3,P1,"Setor Charcutaria, Corredor CH2",10,12,2.29,ativo,2026-12-12 09:00:00
+ART0079,5600000000793,Bacon Fatiado 150g,Nobre,Charcutaria,CH2,M4,P2,"Setor Charcutaria, Corredor CH2",6,6,2.79,ativo,2026-12-12 09:00:00
+ART0080,5600000000809,Salmão Fumado 100g,Fumadero,Charcutaria,CH3,M1,P1,"Setor Charcutaria, Corredor CH3",4,3,5.99,ativo,2026-12-12 09:00:00
+ART0081,5600000000816,Bacalhau Demolhado 500g,Bacalhau da Noruega,Charcutaria,CH3,M2,P2,"Setor Charcutaria, Corredor CH3",3,4,8.99,ativo,2026-12-12 09:00:00
+ART0082,5600000000823,Queijo Parmesão 150g,Galbani,Charcutaria,CH3,M3,P1,"Setor Charcutaria, Corredor CH3",5,4,4.49,ativo,2026-12-12 09:00:00
+ART0083,5600000000830,Azeitonas Verdes 200g,Azeitonas do Alentejo,Charcutaria,CH3,M4,P2,"Setor Charcutaria, Corredor CH3",8,10,1.79,ativo,2026-12-12 09:00:00
+ART0084,5600000000847,Ervilhas Congeladas 1kg,Iglo,Congelados,C1,M1,P1,"Setor Congelados, Corredor C1",6,8,2.49,ativo,2026-12-12 09:00:00
+ART0085,5600000000854,Legumes Salteados 750g,Iglo,Congelados,C1,M2,P2,"Setor Congelados, Corredor C1",5,6,3.29,ativo,2026-12-12 09:00:00
+ART0086,5600000000861,"Batata Pré-Frita 2,5kg",McCain,Congelados,C1,M3,P1,"Setor Congelados, Corredor C1",4,6,4.99,ativo,2026-12-12 09:00:00
+ART0087,5600000000878,Pizza Congelada Margherita,Dr. Oetker,Congelados,C1,M4,P2,"Setor Congelados, Corredor C1",6,8,3.49,ativo,2026-12-12 09:00:00
+ART0088,5600000000885,Gelado Baunilha 1L,Olá,Congelados,C2,M1,P1,"Setor Congelados, Corredor C2",5,4,3.99,ativo,2026-12-12 09:00:00
+ART0089,5600000000892,Gelado Chocolate 1L,Olá,Congelados,C2,M2,P2,"Setor Congelados, Corredor C2",4,6,3.99,ativo,2026-12-12 09:00:00
+ART0090,5600000000908,Filetes de Pescada 400g,Iglo,Congelados,C2,M3,P1,"Setor Congelados, Corredor C2",6,8,4.49,ativo,2026-12-12 09:00:00
+ART0091,5600000000915,Camarão Descascado 500g,Mar Dourado,Congelados,C2,M4,P2,"Setor Congelados, Corredor C2",3,4,7.99,ativo,2026-12-12 09:00:00
+ART0092,5600000000922,Pão Alentejano 500g,Padaria da Loja,Padaria & Pastelaria,Padaria,Balcão 1,P1,Espaço Aberto Frescos — Padaria & Pastelaria,0,0,1.19,sem_stock,2026-12-12 09:00:00
+ART0093,5600000000939,Croissant de Manteiga,Padaria da Loja,Padaria & Pastelaria,Padaria,Balcão 1,P2,Espaço Aberto Frescos — Padaria & Pastelaria,20,0,0.79,ativo,2026-12-12 09:00:00
+ART0094,5600000000946,Bolo de Arroz,Padaria da Loja,Padaria & Pastelaria,Padaria,Balcão 2,P1,Espaço Aberto Frescos — Padaria & Pastelaria,12,0,0.89,ativo,2026-12-12 09:00:00
+ART0095,5600000000953,Broa de Milho 400g,Padaria da Loja,Padaria & Pastelaria,Padaria,Balcão 2,P2,Espaço Aberto Frescos — Padaria & Pastelaria,8,0,1.49,ativo,2026-12-12 09:00:00
+ART0096,5600000000960,Maçã Royal Gala (kg),Frutaria da Loja,Frutaria & Legumes,Frutaria,Bancada 1,P1,Espaço Aberto Frescos — Frutaria & Legumes,30,0,1.69,ativo,2026-12-12 09:00:00
+ART0097,5600000000977,Banana (kg),Frutaria da Loja,Frutaria & Legumes,Frutaria,Bancada 1,P2,Espaço Aberto Frescos — Frutaria & Legumes,25,0,1.39,ativo,2026-12-12 09:00:00
+ART0098,5600000000984,Laranja (kg),Frutaria da Loja,Frutaria & Legumes,Frutaria,Bancada 2,P1,Espaço Aberto Frescos — Frutaria & Legumes,40,0,1.29,ativo,2026-12-12 09:00:00
+ART0099,5600000000991,Batata (kg),Frutaria da Loja,Frutaria & Legumes,Frutaria,Bancada 2,P2,Espaço Aberto Frescos — Frutaria & Legumes,50,0,0.99,ativo,2026-12-12 09:00:00
+ART0100,5600000001004,Cebola (kg),Frutaria da Loja,Frutaria & Legumes,Frutaria,Bancada 3,P1,Espaço Aberto Frescos — Frutaria & Legumes,20,0,1.09,ativo,2026-12-12 09:00:00
+ART0101,5600000001011,Tomate (kg),Frutaria da Loja,Frutaria & Legumes,Frutaria,Bancada 3,P2,Espaço Aberto Frescos — Frutaria & Legumes,15,0,1.99,ativo,2026-12-12 09:00:00
+ART0102,5600000001028,Dourada (kg),Peixaria da Loja,Peixaria,Peixaria,Balcão 1,P1,Espaço Aberto Frescos — Peixaria,8,0,6.99,ativo,2026-12-12 09:00:00
+ART0103,5600000001035,Robalo (kg),Peixaria da Loja,Peixaria,Peixaria,Balcão 1,P2,Espaço Aberto Frescos — Peixaria,6,0,8.99,ativo,2026-12-12 09:00:00
+ART0104,5600000001042,Bacalhau Fresco (kg),Peixaria da Loja,Peixaria,Peixaria,Balcão 2,P1,Espaço Aberto Frescos — Peixaria,5,0,9.99,ativo,2026-12-12 09:00:00
+ART0105,5600000001059,Salmão Fresco (kg),Peixaria da Loja,Peixaria,Peixaria,Balcão 2,P2,Espaço Aberto Frescos — Peixaria,4,0,11.99,ativo,2026-12-12 09:00:00
+ART0106,5600000001066,Polvo (kg),Peixaria da Loja,Peixaria,Peixaria,Balcão 3,P1,Espaço Aberto Frescos — Peixaria,3,0,12.99,ativo,2026-12-12 09:00:00
