@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (10)
+### Commits locais (12)
 ```
+b822119 melhora: esquema BD inclui coluna categoria, importacao CSV categoriza automaticamente
 0c022a5 melhora: coluna categoria na base, resposta mostra categorias do corredor e botões no frontend
 9bcc4e3 fix: remove 'onde' e artigos da resposta de categoria (ex.: 'onde ficam as fraldas' não diz mais 'Encontrei onde/as')
 8e142b8 melhora: resposta de categoria sem cartão do artigo e nomes resumidos dos itens relacionados
@@ -51,6 +52,7 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Melhoria (UX):** pesquisas de categoria genérica (ex.: "fraldas descartáveis") indicam o corredor/setor e listam itens relacionados com nomes resumidos, sem mostrar cartão de um único produto.
 - **Fix (UX):** "onde" e artigos (o/a/os/as) não aparecem mais como nome da categoria na resposta.
 - **Nova funcionalidade:** coluna `categoria` adicionada à tabela `artigos` (populada com 1883 artigos). Pesquisas de categoria agora mostram as outras categorias disponíveis no mesmo corredor (ex.: "Também encontra: Fraldas, Não Alimentar, Toalhitas e Lenços"). Frontend renderiza botões de categoria que disparam nova pesquisa ao clicar.
+- **Persistência:** esquema BD cria coluna `categoria` automaticamente; importação CSV categoriza artigos novos.
 
 ### Configuração Git
 - user.name: Icaro Estudos
