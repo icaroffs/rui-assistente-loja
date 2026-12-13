@@ -69,3 +69,12 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Teste da PWA: `/manifest.json`, `/sw.js`, `/icon-192.png`, `/icon-512.png` servidos com status 200 e content-types corretos
 - Teste de sinónimos: "cao" → Ração Cão Adulto (NA5), "racao" → mesmo artigo, "biscoito" ↔ "bolacha" → Bolachas Maria (A3)
 - Teste de saudações: "rui", "olá rui", "bom dia Rui" → apresentação do assistente
+
+---
+
+## Sessão de preparação para entrega (13/12/2026)
+
+- Commit `c34becd`: adicionado `CONTEXTO_PROJETO.md` e dados de catálogo (`data/artigos.csv`, `data/setores_mapa.json`, `data/docs_loja/`)
+- Branch renomeada de `master` para `main`
+- Backend importa corretamente (`fastapi`, `uvicorn`, `backend.config/database/search`)
+- Pronto para: criar repo público no GitHub, adicionar `origin`, fazer push, adicionar `rsilva1977` como colaborador, gerar ZIP para Moodle (excluir `.venv/`, `data/loja_rui.db`, `data/backups/`, `data/staging_*.csv`) e submeter no Moodle

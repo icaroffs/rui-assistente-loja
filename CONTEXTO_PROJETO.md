@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (3)
+### Commits locais (4)
 ```
+c34becd documentacao: adiciona CONTEXTO_PROJETO.md e dados de catálogo (artigos.csv, setores_mapa.json, docs_loja)
 d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 896a674 interface mobile-first: index.html, estilo, app.js e planta SVG
 9f79467 estrutura base do projeto: backend, scripts, requisitos, README e manual
@@ -37,12 +38,13 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 ### Configuração Git
 - user.name: Icaro Estudos
 - user.email: icaro.estudos@email.com
-- Repositório: inicializado localmente (não tem remote ainda)
+- Branch: `main` (renomeada de `master`)
+- Repositório: inicializado localmente (sem remote ainda) — pronto para receber `origin` e fazer push
 
 ### ⏳ PENDENTE — Criar repositório no GitHub e fazer push
+No GitHub (web): criar repositório público `rui-assistente-loja`, depois:
 ```bat
 git remote add origin https://github.com/<SEU-USER>/rui-assistente-loja.git
-git branch -M main
 git push -u origin main
 ```
 
