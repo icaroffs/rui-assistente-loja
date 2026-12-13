@@ -620,6 +620,7 @@ def _categorias_do_corredor(
 
     categorias_genéricas = {"geral", "alimentar", "não alimentar", "setor alimentar", "setor não alimentar"}
     categorias: set[str] = set()
+    setor_normalizado = setor.strip().lower()
     with ligar(db_path) as conn:
         linhas = conn.execute(
             "SELECT DISTINCT categoria FROM artigos WHERE setor = ? AND corredor_rua = ? AND categoria IS NOT NULL AND categoria <> '' AND categoria <> 'Geral'",
@@ -629,11 +630,16 @@ def _categorias_do_corredor(
         if not cat:
             continue
         cat_normalizada = cat.strip()
-        if cat_normalizada.lower() in categorias_genéricas:
+        cat_lower = cat_normalizada.lower()
+        if cat_lower in categorias_genéricas:
             continue
-        if cat_normalizada.lower() == setor.strip().lower():
+        if cat_lower == setor_normalizado:
             continue
-        if cat_normalizada.lower() == (excluir or "").strip().lower():
+        if cat_lower == (excluir or "").strip().lower():
+            continue
+        # Evita duplicação quando a categoria está contida no nome do setor
+        # (ex.: setor "Setor Não Alimentar" e categoria "Não Alimentar")
+        if cat_lower in setor_normalizado or setor_normalizado in cat_lower:
             continue
         categorias.add(cat_normalizada)
     return sorted(categorias)
