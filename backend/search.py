@@ -539,6 +539,14 @@ def _termo_eh_categoria(alvo: str, artigo: dict) -> bool:
     return True
 
 
+def _resumir_nome(nome: str, max_palavras: int = 4) -> str:
+    """Encurta nomes longos para exibição em listas de itens relacionados."""
+    palavras = nome.split()
+    if len(palavras) <= max_palavras:
+        return nome
+    return " ".join(palavras[:max_palavras]) + "…"
+
+
 def _artigos_relacionados_corredor(
     db_path: Path | str, artigo: dict, termo: str, limite: int = 5
 ) -> list[dict]:
@@ -581,6 +589,7 @@ def _artigos_relacionados_corredor(
 
         if relevante:
             art["score"] = 50.0
+            art["nome_resumido"] = _resumir_nome(art["nome"])
             resultados.append(art)
 
     return resultados[:limite]
@@ -602,13 +611,13 @@ def _resposta_categoria(
         for art in relacionados:
             marca = f" ({art.get('marca')})" if art.get("marca") else ""
             stock = f"linear {art.get('stock_linear', 0)} · armazém {art.get('stock_armazem', 0)}"
-            linhas.append(f"- {art['nome']}{marca} — {stock}")
+            linhas.append(f"- {art.get('nome_resumido', art['nome'])}{marca} — {stock}")
         linhas.append(
             "Pesquise por um nome ou EAN específico para ver o preço e stock detalhado."
         )
         return "\n".join(linhas)
 
-    nomes = ", ".join(art.get("nome", "") for art in relacionados[:4])
+    nomes = ", ".join(art.get("nome_resumido", art.get("nome", "")) for art in relacionados[:4])
     resposta = (
         f"Encontrei {nome_categoria} no {zona}. "
         f"Itens relacionados neste corredor: {nomes}."
@@ -759,8 +768,7 @@ async def responder(
                     db_path, artigo_aproximado, alvo_busca
                 )
                 if relacionados:
-                    artigo = artigo_aproximado
-                    zonas = _zona_do_artigo(artigo)
+                    zonas = _zona_do_artigo(artigo_aproximado)
                     documentos = []
                     resposta = _resposta_categoria(
                         perfil, alvo_busca, artigo_aproximado, relacionados
@@ -792,14 +800,12 @@ async def responder(
                 db_path, artigo_forte, alvo_busca
             )
             if relacionados:
-                artigo = artigo_forte
-                zonas = _zona_do_artigo(artigo)
+                zonas = _zona_do_artigo(artigo_forte)
                 documentos = []
                 resposta = _resposta_categoria(
                     perfil, alvo_busca, artigo_forte, relacionados
                 )
             else:
-                artigo = artigo_forte
                 zonas = _zona_do_artigo(artigo_forte)
                 documentos = []
                 resposta = (
