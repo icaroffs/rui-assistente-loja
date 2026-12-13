@@ -86,3 +86,4 @@ A IA ajudou mais na geração de código repetitivo e na estruturação de funci
 - Commit `a20a2db`: fix — elimina duplicação do label "Pesquisas recentes" no canto inferior
 - Commit `e53e9fd`: fix — envio duplicado, aviso de campo vazio, atalho "/", limpar EAN manual no scanner
 - Commit `5e10211`: melhora — resposta de categoria para pesquisas genéricas (ex.: "fraldas descartáveis" mostra corredor NA6 e itens relacionados como fraldas, toalhitas, lenços)
+- Commit `8e142b8`: melhora — resposta de categoria sem cartão do artigo e nomes resumidos dos itens relacionados

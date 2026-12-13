@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (7)
+### Commits locais (8)
 ```
+8e142b8 melhora: resposta de categoria sem cartão do artigo e nomes resumidos dos itens relacionados
 5e10211 melhora: resposta de categoria para pesquisas genéricas (ex.: fraldas descartáveis mostra corredor NA6 e itens relacionados)
 e53e9fd fix: corrigir envio duplicado, aviso de campo vazio, atalho '/' e limpar EAN manual no scanner
 a20a2db fix: elimina duplicação do label 'Pesquisas recentes' no canto inferior (renderizado duas vezes)
@@ -45,6 +46,7 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Bug UX:** enviar campo vazio era ignorado silenciosamente — agora mostra toast e devolve foco ao input.
 - **Melhoria:** atalho `/` foca o input de pesquisa.
 - **Melhoria:** campo EAN manual do scanner é limpo após pesquisa.
+- **Melhoria (UX):** pesquisas de categoria genérica (ex.: "fraldas descartáveis") indicam o corredor/setor e listam itens relacionados com nomes resumidos, sem mostrar cartão de um único produto.
 - **Melhoria (UX):** pesquisas de categoria genérica (ex.: "fraldas descartáveis") agora indicam o corredor/setor e listam itens relacionados (fraldas, toalhitas, lenços, etc. no NA6), em vez de mostrar apenas um único produto da prateleira.
 
 ### Configuração Git
