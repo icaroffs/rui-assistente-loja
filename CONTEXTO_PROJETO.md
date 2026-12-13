@@ -27,8 +27,9 @@
 
 ## 🐙 Git / GitHub
 
-### Commits locais (14)
+### Commits locais (15)
 ```
+20e76ea fix: resposta de categoria nao renderiza cartao de produto unico
 0fa6837 melhora: pesquisa sem correspondência exata trata como categoria quando não há correspondência parcial forte
 04b4018 fix: 'tenho' ignorado como categoria; botoes de categoria com estilo visual distinto
 b822119 melhora: esquema BD inclui coluna categoria, importacao CSV categoriza automaticamente
@@ -58,6 +59,7 @@ d8477e7 documentacao IA: AI-LOG.md e README com ferramenta utilizada
 - **Fix (UX):** "tenho", "tenha", "tenham", "ter" ignorados como nome de categoria (ex.: "tenho fraldas" responde "Encontrei fraldas...").
 - **Visual (CSS):** botões de categoria com fundo verde-claro distinto para destacar como elementos clicáveis.
 - **Lógica de decisão:** pesquisa sem correspondência exata ao termo completo trata como categoria quando não há correspondência parcial forte com o nome do artigo (ex.: "onde tem fraldas" → categoria; "leite meio-gordo" → artigo específico).
+- **Fix (UX):** resposta de categoria não renderiza mais cartão de produto único abaixo do texto (ex.: "onde tem fraldas" não mostra mais o cartão do Pampers).
 
 ### Configuração Git
 - user.name: Icaro Estudos
