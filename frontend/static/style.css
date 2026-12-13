@@ -406,6 +406,16 @@ body {
   flex: none;
 }
 
+.link-btn.categoria {
+  background: var(--verde-claro);
+  border-color: #bfe3ce;
+  color: var(--verde-escuro);
+}
+
+.link-btn.categoria:hover {
+  background: #bfe3ce;
+}
+
 /* Cartão de artigo ------------------------------------------------- */
 .artigo-card {
   background: linear-gradient(180deg, #fbfdff, #f4f9ff);

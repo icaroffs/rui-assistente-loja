@@ -597,8 +597,9 @@ def _artigos_relacionados_corredor(
 
 _PALAVRAS_IGNORAR_CATEGORIA = {
     "o", "a", "os", "as", "um", "uma", "uns", "umas",
-    "onde", "fica", "ficam", "esta", "estao", "tem", "tens", "ha", "existe",
-    "existem", "quero", "queria", "gostaria", "procuro", "preciso",
+    "onde", "fica", "ficam", "esta", "estao", "tem", "tens", "temos", "tenham", "tenho", "tenha", "ter",
+    "ha", "existe", "existem",
+    "quero", "queria", "gostaria", "procuro", "preciso",
     "encontrar", "localizar", "comprar", "rui",
 }
 
@@ -659,8 +660,6 @@ def _resposta_categoria(
         f"Encontrei {nome_categoria} no {zona}. "
         f"Itens relacionados neste corredor: {nomes}."
     )
-    if categorias:
-        resposta += f" Também encontra: {', '.join(categorias)}."
     if artigo.get("estado") == "sem_stock":
         resposta += " Alguns itens estão sem unidades disponíveis neste momento."
     resposta += " Pesquise por um nome ou marca específica para ver o preço e a localização exata."

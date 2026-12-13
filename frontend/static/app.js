@@ -365,7 +365,7 @@
       const label = criar("div", "chips-label", "Também encontra neste corredor:");
       categoriasAcoes.appendChild(label);
       dados.categorias.forEach((categoria) => {
-        const botao = criar("button", "link-btn", categoria);
+        const botao = criar("button", "link-btn categoria", categoria);
         botao.type = "button";
         botao.addEventListener("click", () => enviar(categoria));
         categoriasAcoes.appendChild(botao);
