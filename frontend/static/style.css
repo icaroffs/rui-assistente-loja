@@ -215,7 +215,7 @@ body {
 .chat {
   overflow-y: auto;
   min-height: 0;
-  padding: 22px 16px 10px;
+  padding: 22px 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -369,6 +369,9 @@ body {
   flex-direction: column;
   gap: 10px;
   max-width: min(86%, 680px);
+  padding-bottom: 8px;
+  position: relative;
+  z-index: 1;
 }
 
 .conteudo-bot .bubble {
@@ -380,9 +383,13 @@ body {
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 2px;
+  margin-bottom: 6px;
 }
 
 .link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 1px solid var(--verde-linha);
   background: var(--branco);
   color: var(--verde-escuro);
@@ -393,6 +400,8 @@ body {
   border-radius: 9px;
   cursor: pointer;
   transition: 0.16s ease;
+  position: relative;
+  z-index: 1;
 }
 
 .link-btn:hover {

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import random
 import re
 from pathlib import Path
 
@@ -42,6 +43,15 @@ _ROTULOS_ESTADO = {
     "sem_stock": "sem stock",
     "nao_trabalhado": "não trabalhado",
 }
+
+# Variações de fechamento para evitar respostas robotizadas/repetitivas.
+_FECHAMENTOS_CLIENTE = [
+    " Posso ajudar em mais alguma coisa?",
+    " Precisa de mais alguma coisa?",
+    " Mais alguma coisa que possa pesquisar por si?",
+    " Fico à disposição se precisar de mais algo.",
+    " Está à vontade para pedir mais alguma ajuda.",
+]
 
 # Expressões de intenção/ruído que não ajudam a identificar o artigo.
 _RUIDO = re.compile(
@@ -291,7 +301,7 @@ def _resposta_cliente(artigo: dict, duvida_preco: bool) -> str:
             "Confirme num terminal de consulta, na caixa ou com um colaborador."
         )
 
-    resposta += " Posso ajudar em mais alguma coisa?"
+    resposta += random.choice(_FECHAMENTOS_CLIENTE)
     return resposta
 
 

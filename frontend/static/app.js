@@ -162,12 +162,24 @@
     guardarPesquisasRecentes();
   };
 
+  const limparPesquisasRecentes = () => {
+    estado.pesquisasRecentes = [];
+    guardarPesquisasRecentes();
+    renderizarPesquisasRecentes();
+    mostrarToast("Histórico de pesquisas limpo.");
+  };
+
   const renderizarPesquisasRecentes = () => {
     if (!el.pesquisasRecentes) return;
     el.pesquisasRecentes.innerHTML = "";
     if (!estado.pesquisasRecentes.length) return;
 
-    el.pesquisasRecentes.appendChild(criar("div", "chips-label", "Pesquisas recentes"));
+    const label = criar("div", "chips-label", "Pesquisas recentes");
+    const btnLimpar = criar("button", "link-btn", "Limpar");
+    btnLimpar.type = "button";
+    btnLimpar.addEventListener("click", limparPesquisasRecentes);
+    label.appendChild(btnLimpar);
+    el.pesquisasRecentes.appendChild(label);
 
     estado.pesquisasRecentes.forEach((termo) => {
       const botao = criar("button", null, termo);
@@ -421,6 +433,7 @@
     el.enviar.setAttribute("aria-busy", "true");
 
     esconderBoasVindas();
+    fecharModal("modal-planta");
     adicionarMensagem("user", mensagem);
     el.entrada.value = "";
     const indicador = adicionarIndicador();
@@ -466,6 +479,7 @@
     el.perfil.classList.toggle("perfil-colaborador", colaborador);
     el.perfil.querySelector("span").textContent = colaborador ? "Colaborador" : "Cliente";
     el.logs.classList.toggle("hidden", !colaborador);
+    el.pesquisasRecentes.closest(".pesquisas-recentes").classList.toggle("hidden", colaborador);
     el.entrada.placeholder = colaborador
       ? "Artigo, marca, EAN ou código interno…"
       : "Escreva o produto, a marca ou o código…";
@@ -854,6 +868,11 @@
       mostrarToast("Introduza um código de barras.");
       return;
     }
+    if (!/^\d{8,13}$/.test(codigo)) {
+      mostrarToast("Código inválido: informe entre 8 e 13 dígitos.");
+      el.scanManual.focus();
+      return;
+    }
     fecharModal("modal-scan");
     el.scanManual.value = "";
     enviar(codigo);
@@ -873,6 +892,7 @@
       el.status.classList.remove("ok");
       el.status.classList.add("off");
       el.status.title = "Servidor local indisponível";
+      mostrarToast("Servidor da loja indisponível. Verifique se a aplicação está a correr.");
     }
   };
 
