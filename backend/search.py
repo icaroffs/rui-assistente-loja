@@ -701,7 +701,7 @@ def _resposta_categoria(
 
     nomes = ", ".join(art.get("nome_resumido", art.get("nome", "")) for art in relacionados[:4])
     resposta = (
-        f"A categoria «{nome_categoria}» fica no {zona}. "
+        f"A categoria {nome_categoria} fica no {zona}. "
     )
     if categorias:
         resposta += f" Também encontra: {', '.join(categorias)}."
@@ -882,7 +882,7 @@ async def responder(
                     )
                 else:
                     resposta = (
-                        f"A categoria «{categoria_simples}» fica no {artigo_forte.get('setor')}, "
+                        f"A categoria {categoria_simples} fica no {artigo_forte.get('setor')}, "
                         f"Corredor {artigo_forte.get('corredor_rua')}. "
                         "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
                     )
@@ -916,7 +916,7 @@ async def responder(
                         )
                     else:
                         resposta = (
-                            f"A categoria «{categoria_simples}» fica no {artigo_aproximado.get('setor')}, "
+                            f"A categoria {categoria_simples} fica no {artigo_aproximado.get('setor')}, "
                             f"Corredor {artigo_aproximado.get('corredor_rua')}. "
                             "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
                         )
@@ -956,7 +956,7 @@ async def responder(
                     )
                 else:
                     resposta = (
-                        f"A categoria «{categoria_simples}» fica no {artigo_forte.get('setor')}, "
+                        f"A categoria {categoria_simples} fica no {artigo_forte.get('setor')}, "
                         f"Corredor {artigo_forte.get('corredor_rua')}. "
                         "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
                     )
