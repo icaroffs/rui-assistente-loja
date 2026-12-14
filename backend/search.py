@@ -625,7 +625,7 @@ def _categorias_do_corredor(
     """Busca as categorias únicas presentes num corredor."""
     from .database import ligar
 
-    categorias_genéricas = {"geral", "alimentar", "não alimentar", "setor alimentar", "setor não alimentar"}
+    categorias_genéricas = {"geral", "alimentar", "não alimentar", "setor alimentar", "setor não alimentar", "ambiente"}
     categorias: set[str] = set()
     setor_normalizado = setor.strip().lower()
     with ligar(db_path) as conn:
@@ -663,9 +663,23 @@ def _resposta_categoria(
     palavras = [p for p in termo.split() if p not in _PALAVRAS_IGNORAR_CATEGORIA]
     nome_categoria = palavras[0] if palavras else "esta categoria"
 
-    categorias = _categorias_do_corredor(
+    categorias_raw = _categorias_do_corredor(
         Path(db_path), artigo.get("setor"), artigo.get("corredor_rua"), excluir=nome_categoria
     )
+    # Remove categorias que sejam similares ao termo pesquisado (evita redundância
+    # tipo "Também encontra: Papel Higiênico" quando pesquisou "papel higienico").
+    termo_norm = normalizar(termo)
+    nome_cat_norm = normalizar(nome_categoria)
+    categorias = []
+    for cat in categorias_raw:
+        cat_norm = normalizar(cat)
+        if cat_norm == termo_norm or cat_norm == nome_cat_norm:
+            continue
+        if termo_norm in cat_norm or cat_norm in termo_norm:
+            continue
+        if nome_cat_norm in cat_norm or cat_norm in nome_cat_norm:
+            continue
+        categorias.append(cat)
 
     if perfil == "colaborador":
         linhas = [
@@ -687,7 +701,7 @@ def _resposta_categoria(
 
     nomes = ", ".join(art.get("nome_resumido", art.get("nome", "")) for art in relacionados[:4])
     resposta = (
-        f"Encontrei {nome_categoria} no {zona}. "
+        f"A categoria «{nome_categoria}» fica no {zona}. "
     )
     if categorias:
         resposta += f" Também encontra: {', '.join(categorias)}."
@@ -868,7 +882,7 @@ async def responder(
                     )
                 else:
                     resposta = (
-                        f"Encontrei {categoria_simples} no {artigo_forte.get('setor')}, "
+                        f"A categoria «{categoria_simples}» fica no {artigo_forte.get('setor')}, "
                         f"Corredor {artigo_forte.get('corredor_rua')}. "
                         "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
                     )
@@ -902,7 +916,7 @@ async def responder(
                         )
                     else:
                         resposta = (
-                            f"Encontrei {categoria_simples} no {artigo_aproximado.get('setor')}, "
+                            f"A categoria «{categoria_simples}» fica no {artigo_aproximado.get('setor')}, "
                             f"Corredor {artigo_aproximado.get('corredor_rua')}. "
                             "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
                         )
@@ -942,7 +956,7 @@ async def responder(
                     )
                 else:
                     resposta = (
-                        f"Encontrei {categoria_simples} no {artigo_forte.get('setor')}, "
+                        f"A categoria «{categoria_simples}» fica no {artigo_forte.get('setor')}, "
                         f"Corredor {artigo_forte.get('corredor_rua')}. "
                         "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
                     )
