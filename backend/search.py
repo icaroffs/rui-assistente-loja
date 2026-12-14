@@ -530,20 +530,17 @@ def _sem_resultado(perfil: str, termo: str, alternativas: list[dict]) -> str:
 
 def _termo_eh_categoria(alvo: str, artigo: dict) -> bool:
     """Deteta se a pesquisa parece ser uma categoria genérica (ex.: 'fraldas descartáveis')
-    em vez de um produto específico."""
-    palavras = tokens_relevantes(alvo)
-    if len(palavras) < 2:
+    em vez de um produto específico.
+
+    Só é considerado produto específico quando há correspondência exata ao nome
+    do artigo. Qualquer outra coisa (ex.: 'fraldas', 'fraldas descartáveis') é
+    tratada como categoria genérica — responde só com o corredor, sem card.
+    """
+    if not alvo:
         return False
 
-    nome_artigo = tokens_relevantes(f"{artigo.get('nome', '')} {artigo.get('marca') or ''}")
-
-    # Se todas as palavras da pesquisa estão no nome do artigo, é produto específico.
-    cobertas = sum(
-        1
-        for palavra in palavras
-        if any(tokens_compativeis(palavra, candidato) for candidato in nome_artigo)
-    )
-    if cobertas == len(palavras):
+    # Só é produto específico se houver correspondência exata ao nome.
+    if _correspondencia_exata(alvo, artigo):
         return False
 
     return True
@@ -838,14 +835,13 @@ async def responder(
             )
 
         # Artigo forte mas sem correspondência exata ao termo: tratar como
-        # categoria genérica apenas quando o termo tem múltiplas palavras E
-        # não há correspondência parcial forte com o nome do artigo
-        # (ex.: "onde tem fraldas" → corredor + categorias do corredor).
-        # Termos com correspondência parcial forte ("leite meio-gordo" →
-        # "Leite Meio-Gordo 1L") mantêm o artigo específico.
+        # categoria genérica quando não há correspondência exata com o nome
+        # do artigo (ex.: "fraldas" ou "fraldas descartáveis" → corredor +
+        # categorias do corredor, sem card de produto único).
+        # Termos com correspondência exata ("Fraldas Tamanho 3 50 Unidades")
+        # mantêm o artigo específico com card.
         elif (
             artigo_forte
-            and len(tokens_relevantes(termo_norm)) > 1
             and not _correspondencia_exata(termo_norm, artigo_forte)
             and _termo_eh_categoria(termo_norm, artigo_forte)
         ):
@@ -859,13 +855,23 @@ async def responder(
                     db_path, perfil, alvo_busca, artigo_forte, relacionados
                 )
             else:
+                # Categoria sem itens relacionados no mesmo corredor:
+                # mostra apenas o corredor, sem card de artigo específico.
                 zonas = _zona_do_artigo(artigo_forte)
                 documentos = []
-                resposta = (
-                    _resposta_colaborador(artigo_forte, duvida_preco)
-                    if perfil == "colaborador"
-                    else _resposta_cliente(artigo_forte, duvida_preco)
-                )
+                categoria_simples = alvo_busca.split()[0] if alvo_busca.split() else "esta categoria"
+                if perfil == "colaborador":
+                    resposta = (
+                        f"Categoria: {categoria_simples}\n"
+                        f"Localização: {artigo_forte.get('setor')} · Corredor {artigo_forte.get('corredor_rua')}\n"
+                        "Pesquise por um nome ou EAN específico para ver o preço e a localização exata."
+                    )
+                else:
+                    resposta = (
+                        f"Encontrei {categoria_simples} no {artigo_forte.get('setor')}, "
+                        f"Corredor {artigo_forte.get('corredor_rua')}. "
+                        "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
+                    )
 
         # Termo conhecido com um único artigo possível (ex.: marca que não
         # temos, ou "setor do café"): responder com esse artigo/corredor em
@@ -887,11 +893,19 @@ async def responder(
                 else:
                     zonas = _zona_do_artigo(artigo_aproximado)
                     documentos = []
-                    resposta = (
-                        _resposta_colaborador(artigo_aproximado, duvida_preco)
-                        if perfil == "colaborador"
-                        else _resposta_cliente(artigo_aproximado, duvida_preco)
-                    )
+                    categoria_simples = alvo_busca.split()[0] if alvo_busca.split() else "esta categoria"
+                    if perfil == "colaborador":
+                        resposta = (
+                            f"Categoria: {categoria_simples}\n"
+                            f"Localização: {artigo_aproximado.get('setor')} · Corredor {artigo_aproximado.get('corredor_rua')}\n"
+                            "Pesquise por um nome ou EAN específico para ver o preço e a localização exata."
+                        )
+                    else:
+                        resposta = (
+                            f"Encontrei {categoria_simples} no {artigo_aproximado.get('setor')}, "
+                            f"Corredor {artigo_aproximado.get('corredor_rua')}. "
+                            "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
+                        )
             elif marcas_em_falta:
                 resposta = _resposta_marca_em_falta(
                     perfil, artigo_aproximado, marcas_em_falta, duvida_preco
@@ -919,11 +933,19 @@ async def responder(
             else:
                 zonas = _zona_do_artigo(artigo_forte)
                 documentos = []
-                resposta = (
-                    _resposta_colaborador(artigo_forte, duvida_preco)
-                    if perfil == "colaborador"
-                    else _resposta_cliente(artigo_forte, duvida_preco)
-                )
+                categoria_simples = alvo_busca.split()[0] if alvo_busca.split() else "esta categoria"
+                if perfil == "colaborador":
+                    resposta = (
+                        f"Categoria: {categoria_simples}\n"
+                        f"Localização: {artigo_forte.get('setor')} · Corredor {artigo_forte.get('corredor_rua')}\n"
+                        "Pesquise por um nome ou EAN específico para ver o preço e a localização exata."
+                    )
+                else:
+                    resposta = (
+                        f"Encontrei {categoria_simples} no {artigo_forte.get('setor')}, "
+                        f"Corredor {artigo_forte.get('corredor_rua')}. "
+                        "Pesquise por um nome ou marca específica para ver o preço e a localização exata."
+                    )
 
         elif doc_forte and (
             pergunta_espacial
@@ -945,8 +967,9 @@ async def responder(
                     else _resposta_documentos_cliente(documentos)
                 )
 
-        elif artigo_forte:
+        elif artigo_forte and not _termo_eh_categoria(alvo_busca, artigo_forte):
             # ---------------- Passo 4 — resposta do artigo ---------------- #
+            # Só mostra card quando não é categoria genérica.
             artigo = artigo_forte
             zonas = _zona_do_artigo(artigo)
             documentos = []
