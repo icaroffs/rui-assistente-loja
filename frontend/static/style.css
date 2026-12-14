@@ -294,6 +294,7 @@ body {
   text-align: left;
   width: 100%;
   padding-left: 2px;
+  clear: both;
 }
 
 .pesquisas-recentes {
@@ -382,9 +383,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  margin-top: 2px;
-  margin-bottom: 8px;
+  margin-top: 10px;
+  margin-bottom: 10px;
   clear: both;
+  width: 100%;
 }
 
 .link-btn {
