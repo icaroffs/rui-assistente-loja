@@ -352,6 +352,11 @@ body {
   word-break: break-word;
 }
 
+.bubble strong {
+  font-weight: 800;
+  color: var(--verde-escuro);
+}
+
 .msg .conteudo-bot {
   overflow-wrap: break-word;
   word-break: break-word;

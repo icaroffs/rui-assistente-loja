@@ -507,7 +507,7 @@ def _sugestoes_alternativas(resultados: list[dict], termo: str) -> list[dict]:
 def _sem_resultado(perfil: str, termo: str, alternativas: list[dict]) -> str:
     if perfil == "cliente":
         resposta = (
-            f"Não encontrei \"{termo}\" no catálogo da loja. "
+            f"Não encontrei \"**{termo}**\" no catálogo da loja. "
             "Pode indicar-me o nome exato do produto ou a marca?"
         )
         if alternativas:
@@ -516,7 +516,7 @@ def _sem_resultado(perfil: str, termo: str, alternativas: list[dict]) -> str:
         resposta += " Se preferir, posso sugerir o setor mais próximo ou um colaborador pode ajudar."
         return resposta
 
-    resposta = f"Sem correspondência para \"{termo}\" no catálogo nem na documentação."
+    resposta = f"Sem correspondência para \"**{termo}**\" no catálogo nem na documentação."
     if alternativas:
         linhas = [
             f"- {alternativa['nome']} ({alternativa.get('marca') or 'sem marca'}) — "
@@ -701,7 +701,7 @@ def _resposta_categoria(
 
     nomes = ", ".join(art.get("nome_resumido", art.get("nome", "")) for art in relacionados[:4])
     resposta = (
-        f"A categoria {nome_categoria} fica no {zona}. "
+        f"A categoria **{nome_categoria}** fica no {zona}. "
     )
     if categorias:
         resposta += f" Também encontra: {', '.join(categorias)}."

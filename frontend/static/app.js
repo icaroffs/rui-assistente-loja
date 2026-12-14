@@ -196,6 +196,10 @@
     return elemento;
   };
 
+  const formatarNegrito = (texto) => {
+    return texto.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  };
+
   const criarAvatar = () => {
     const avatar = criar("div", "avatar");
     const img = document.createElement("img");
@@ -350,7 +354,9 @@
     linha.appendChild(criarAvatar());
 
     const conteudo = criar("div", "conteudo-bot");
-    conteudo.appendChild(criar("div", "bubble", dados.resposta || "Sem resposta."));
+    const bubble = criar("div", "bubble");
+    bubble.innerHTML = formatarNegrito(dados.resposta || "Sem resposta.");
+    conteudo.appendChild(bubble);
 
     if (dados.artigo) {
       estado.ultimoArtigo = dados.artigo;
