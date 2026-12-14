@@ -459,12 +459,12 @@ def _resposta_marca_em_falta(
 
     if perfil == "colaborador":
         aviso = (
-            f"⚠ Marca «{lista}» não consta no catálogo — artigo alternativo mais próximo."
+            f"⚠ Marca {lista} não consta no catálogo — artigo alternativo mais próximo."
         )
         return f"{aviso}\n{_resposta_colaborador(artigo, duvida_preco)}"
 
     resposta = (
-        f"Não tenho a marca «{lista}» no catálogo. O artigo mais próximo é "
+        f"Não tenho a marca {lista} no catálogo. O artigo mais próximo é "
         f"{nome}, no {local}."
     )
     if artigo.get("estado") == "sem_stock":
