@@ -412,13 +412,20 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--verde-escuro);
+  background: var(--verde-claro);
+  border-color: #9ed6b7;
+}
+
+.link-btn.zona:hover {
+  background: #bfe3ce;
+  color: var(--verde);
 }
 
 .link-btn .ponto {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: none;
+  display: none;
 }
 
 .link-btn.categoria {
