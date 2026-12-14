@@ -383,7 +383,8 @@ body {
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 2px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  clear: both;
 }
 
 .link-btn {
@@ -425,7 +426,7 @@ body {
 }
 
 .link-btn .ponto {
-  display: none;
+  display: none !important;
 }
 
 .link-btn.categoria {
