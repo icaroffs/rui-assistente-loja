@@ -420,6 +420,10 @@ body {
   color: var(--verde-escuro);
   background: var(--verde-claro);
   border-color: #9ed6b7;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
 }
 
 .link-btn.zona:hover {
