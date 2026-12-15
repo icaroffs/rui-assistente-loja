@@ -135,7 +135,6 @@ rui-assistente-loja/
 │   └── schemas.py              # Modelos Pydantic de entrada e saída da API
 ├── data/
 │   ├── loja_rui.db             # Base de dados SQLite (gerada automaticamente)
-│   ├── artigos.csv             # Ficheiro fonte de artigos, localizações, stocks e preços
 │   ├── setores_mapa.json       # Coordenadas dos corredores/setores sobre a planta da loja
 │   └── docs_loja/
 │       ├── guia_planta.md      # Descrição espacial dos setores, corredores e referências
@@ -147,7 +146,7 @@ rui-assistente-loja/
 │       ├── app.js              # Lógica de chat, troca de perfil, leitor EAN e modal da planta
 │       └── planta_loja.png     # Imagem oficial da planta baixa da loja
 ├── scripts/
-│   └── importar_catalogo.py    # Script CLI para importar/atualizar artigos.csv no SQLite
+│   └── importar_catalogo.py    # Script CLI para importar/atualizar dados no SQLite
 └── requirements.txt            # Dependências Python (fastapi, uvicorn, rapidfuzz, faiss-cpu, etc.)
 ```
 
@@ -156,9 +155,9 @@ rui-assistente-loja/
 ## 6. Plano de Execução (Fases de Desenvolvimento)
 
 1. **Etapa 1 — Configuração Base e Dados:**
-   * Criar a estrutura de pastas, o ficheiro `requirements.txt`, o `setores_mapa.json` alinhado com a imagem da planta e um `artigos.csv` inicial com produtos reais distribuídos pelos setores (`G1`–`G4`, `A1`–`A6`, `NA1`–`NA6`, `CH1`–`CH3`, `C1`–`C2` e `Frescos`).
+   * Criar a estrutura de pastas, o ficheiro `requirements.txt`, o `setores_mapa.json` alinhado com a imagem da planta e carregar os dados iniciais na base SQLite distribuídos pelos setores (`G1`–`G4`, `A1`–`A6`, `NA1`–`NA6`, `CH1`–`CH3`, `C1`–`C2` e `Frescos`).
 2. **Etapa 2 — Base de Dados SQLite e Importador:**
-   * Implementar `database.py` e `scripts/importar_catalogo.py` para criar as tabelas `artigos` e `logs_pesquisa` e carregar os dados do CSV.
+   * Implementar `database.py` e `scripts/importar_catalogo.py` para criar as tabelas `artigos` e `logs_pesquisa` e carregar os dados iniciais.
 3. **Etapa 3 — Motor RAG (FAISS) + Cliente Ollama:**
    * Implementar `rag_store.py` para indexar `guia_planta.md` e `procedimentos.md`, e `llm_client.py` com os prompts separados para **Cliente** e **Colaborador**.
 4. **Etapa 4 — API FastAPI:**

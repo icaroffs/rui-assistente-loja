@@ -70,11 +70,7 @@ Duplo clique em **`start.bat`** (cria o ambiente virtual e instala dependências
 
 Abrir no browser: **http://localhost:8000**
 
-O catálogo (`data/artigos.csv`) é importado automaticamente no arranque. Para importar manualmente:
-
-```bat
-.venv\Scripts\python.exe scripts\importar_catalogo.py
-```
+O catálogo está carregado na base SQLite (`data/loja_rui.db`), gerada a partir dos dados de demonstração. Não é necessário ficheiro CSV para executar a aplicação.
 
 ### Catálogos de fornecedor (iPaper)
 
@@ -92,7 +88,7 @@ Depois de revisar o CSV, aplicar à base (cria backup automático em `data/backu
 
 - EAN-13, preços e stocks são **simulados** (válidos e plausíveis), não vêm do folheto.
 - As localizações são **sugeridas** por secção/palavras do nome e ficam marcadas para confirmação (`localizacao_a_confirmar=sim`).
-- O sortido próprio (`data/artigos.csv`) tem prioridade sobre as referências importadas, que aparecem como alternativa.
+- O sortido próprio carregado na base SQLite tem prioridade sobre as referências importadas, que aparecem como alternativa.
 
 ---
 
@@ -117,9 +113,8 @@ Botão **Cliente/Colaborador** no topo → introduzir PIN → desbloqueia stocks
 | `RUI_OLLAMA_URL` | `http://localhost:11434` | Endereço do Ollama |
 | `RUI_OLLAMA_MODEL` | `qwen2.5:7b` | Modelo a usar |
 | `RUI_OLLAMA_TIMEOUT` | `25` | Timeout das chamadas ao Ollama (segundos) |
-| `RUI_IMPORTAR_NO_ARRANQUE` | `1` | `0` impede a importação automática do CSV |
+| `RUI_IMPORTAR_NO_ARRANQUE` | `1` | `0` impede a importação automática de dados iniciais no arranque |
 | `RUI_DB` | `data/loja_rui.db` | Caminho da base SQLite |
-| `RUI_CSV` | `data/artigos.csv` | Caminho do catálogo CSV |
 
 Exemplo (Windows):
 
@@ -165,14 +160,13 @@ Assistente_loja/
 ├── backend/
 │   ├── main.py          # API FastAPI, arranque e autenticação
 │   ├── config.py        # Configuração e variáveis de ambiente
-│   ├── database.py      # SQLite, importação CSV, pesquisa fuzzy e logs
+│   ├── database.py      # SQLite, pesquisa fuzzy e logs
 │   ├── search.py        # Cascata de pesquisa e respostas por perfil
 │   ├── rag_store.py     # Chunking, embeddings locais e índice FAISS/NumPy
 │   ├── llm_client.py    # Prompts e cliente Ollama com fallback
 │   ├── auth.py          # Token HMAC do colaborador
 │   └── schemas.py       # Modelos de pedido/resposta
 ├── data/
-│   ├── artigos.csv      # Catálogo demo (106 artigos)
 │   ├── setores_mapa.json# Zonas e coordenadas da planta
 │   ├── docs_loja/       # Documentação usada pelo RAG
 │   └── loja_rui.db      # Base SQLite (gerada)
@@ -192,23 +186,7 @@ Assistente_loja/
 
 ---
 
-## Catálogo
-
-`data/artigos.csv` tem 106 artigos de demonstração com os campos:
-
-`id_artigo`, `codigo_barras`, `nome`, `marca`, `setor`, `corredor_rua`, `modulo`,
-`prateleira`, `loc_simplificada`, `stock_linear`, `stock_armazem`, `preco_pvp`,
-`estado`, `atualizado_em`.
-
-- `estado`: `ativo`, `sem_stock` ou `nao_trabalhado`.
-- Os EAN são fictícios, únicos e com dígito de controlo válido.
-- Para substituir por dados reais, mantenha as mesmas colunas e volte a importar.
-
-**Setores mapeados:** Garrafeira (G1–G4), Alimentar (A1–A6), Não Alimentar (NA1–NA6),
-Charcutaria (CH1–CH3), Congelados (C1–C2), Frescos (Padaria, Frutaria, Peixaria)
-e áreas de apoio (Entrada, Saída, Caixas, Armazém, Receção, Atendimento).
-
----
+## Testes de fumo
 
 ## Testes de fumo
 

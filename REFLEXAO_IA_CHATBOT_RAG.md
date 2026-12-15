@@ -60,7 +60,6 @@ No projeto Rui, as fontes usadas pelo RAG são:
 
 | Fonte | Conteúdo | Uso |
 |-------|----------|-----|
-| `data/artigos.csv` | Catálogo de 106 artigos demo com nome, marca, setor, corredor, preço, stock | Respostas de localização e preço |
 | `data/loja_rui.db` | Base SQLite com 1.883 artigos (106 demo + 1.777 importados Recheio) | Pesquisa principal de produtos |
 | `data/docs_loja/` | Documentação da loja (guia da planta, procedimentos) | Respostas sobre zonas, horários, regras |
 | `data/setores_mapa.json` | Zonas da loja, coordenadas da planta SVG | Destaque visual da zona no mapa |
@@ -69,7 +68,7 @@ No projeto Rui, as fontes usadas pelo RAG são:
 ### Como o RAG torna o chatbot mais útil
 Um chatbot normal (sem RAG) responde com base no que aprendeu durante o treino — pode inventar preços, corredores ou produtos que não existem. Com RAG, o Rui:
 - **Nunca inventa dados:** Só responde com base no catálogo real da loja.
-- **Está sempre atualizado:** Quando o CSV ou a base de dados são atualizados, as respostas refletem a mudança imediatamente.
+- **Está sempre atualizado:** Quando a base de dados é atualizada, as respostas refletem a mudança imediatamente.
 - **Indica localização exata:** Pode dizer o setor, corredor, módulo e prateleira porque consulta a base de dados real.
 - **Usa sinónimos:** Entende que "biscoito" e "bolacha" são a mesma coisa graças ao dicionário de sinónimos carregado.
 

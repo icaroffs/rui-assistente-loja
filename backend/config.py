@@ -11,7 +11,6 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 STATIC_DIR = FRONTEND_DIR / "static"
 
 DB_PATH = Path(os.getenv("RUI_DB", str(DATA_DIR / "loja_rui.db")))
-CSV_PATH = Path(os.getenv("RUI_CSV", str(DATA_DIR / "artigos.csv")))
 MAPA_PATH = DATA_DIR / "setores_mapa.json"
 RAG_CACHE_PATH = DATA_DIR / "rag_index.json"
 
@@ -25,7 +24,7 @@ PIN_COLABORADOR = os.getenv("RUI_PIN", "1234")
 TOKEN_TTL_SEGUNDOS = int(os.getenv("RUI_TOKEN_TTL", "28800"))  # 8 horas (turno)
 AUTH_SECRET_PATH = DATA_DIR / ".auth_secret"
 
-IMPORTAR_NO_ARRANQUE = os.getenv("RUI_IMPORTAR_NO_ARRANQUE", "1").lower() not in (
+IMPORTAR_NO_ARRANQUE = os.getenv("RUI_IMPORTAR_NO_ARRANQUE", "0").lower() not in (
     "0",
     "false",
     "nao",

@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 
 # Dados gerados em tempo de execução
+data/artigos.csv
 data/loja_rui.db
 data/loja_rui.db-journal
 data/loja_rui.db-wal

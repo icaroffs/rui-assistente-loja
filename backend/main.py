@@ -16,7 +16,6 @@ from . import auth, config
 from .database import (
     contar_artigos,
     garantir_esquema,
-    importar_csv,
     listar_logs,
     resumo_logs,
 )
@@ -44,13 +43,6 @@ def _verificar_colaborador(
 async def lifespan(app: FastAPI):
     config.garantir_diretorios()
     garantir_esquema(config.DB_PATH)
-
-    if config.IMPORTAR_NO_ARRANQUE and config.CSV_PATH.exists():
-        try:
-            info = importar_csv(config.DB_PATH, config.CSV_PATH)
-            print(f"[Rui] Catálogo importado: {info['importados']} linhas ({info['total']} artigos).")
-        except Exception as erro:  # não impede o arranque
-            print(f"[Rui] Aviso: falha ao importar catálogo: {erro}")
 
     app.state.rag = RagStore(config.DOCS_DIR, config.RAG_CACHE_PATH)
     app.state.llm = OllamaClient()
