@@ -403,9 +403,14 @@ def buscar_texto(db_path: Path | str, termo: str, limite: int = 6) -> list[dict]
         if correspondencia_zona:
             score = max(score, 88.0)
 
+        # correspondência com a categoria do artigo (ex.: "mercearia", "laticínios")
+        correspondencia_categoria = alvo == categoria_n
+        if correspondencia_categoria:
+            score = max(score, 88.0)
+
         # Se a pergunta tem palavras que não existem no artigo (ex.: marca
         # desconhecida), não deixar uma correspondência parcial parecer exata.
-        if not correspondencia_zona:
+        if not correspondencia_zona and not correspondencia_categoria:
             palavras_pergunta = tokens_relevantes(alvo)
             palavras_artigo = tokens_relevantes(f"{nome_n} {marca_n}")
             if palavras_pergunta:
