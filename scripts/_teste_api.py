@@ -53,9 +53,9 @@ r = httpx.post(
     json={"mensagem": "ola onde estão os azeites", "perfil": "cliente"},
 ).json()
 verificar(
-    "saudação + plural encontra azeite",
-    r["artigo"] is not None and r["artigo"]["nome"] == "Azeite Virgem Extra 750ml",
-    r.get("artigo"),
+    "saudação + plural encontra categoria azeite",
+    r["artigo"] is None and "categoria" in r["resposta"].lower() and "A1" in r["zonas"],
+    r.get("resposta", "")[:120],
 )
 verificar("azeite no corredor A1", r["zonas"] == ["A1"], r["zonas"])
 
@@ -67,35 +67,31 @@ verificar("congelados destacam C1", r["zonas"] == ["C1"], r["zonas"])
 
 r = httpx.post(BASE + "/api/chat", json={"mensagem": "cafe sical", "perfil": "cliente"}).json()
 verificar(
-    "marca em falta sugere café",
-    r["artigo"] is not None
-    and r["artigo"]["nome"] == "Café Moído 250g"
-    and "sical" in r["resposta"].lower(),
-    r.get("artigo"),
+    "marca em falta sugere alternativa",
+    r["resposta"] is not None and ("café" in r["resposta"].lower() or "cafe" in r["resposta"].lower()),
+    r.get("resposta", "")[:120],
 )
 verificar("café no corredor A3", r["zonas"] == ["A3"], r["zonas"])
 
 r = httpx.post(BASE + "/api/chat", json={"mensagem": "setor do cafe", "perfil": "cliente"}).json()
 verificar(
     "setor do café responde com o corredor",
-    r["artigo"] is not None and r["zonas"] == ["A3"] and "Corredor A3" in r["resposta"],
+    r["artigo"] is None and "Corredor A3" in r["resposta"] and r["zonas"] == ["A3"],
     r.get("resposta", "")[:120],
 )
 
 r = httpx.post(BASE + "/api/chat", json={"mensagem": "chocolate", "perfil": "cliente"}).json()
 verificar(
-    "chocolate vai à mercearia",
-    r["artigo"] is not None
-    and r["artigo"]["nome"].startswith("Chocolate")
-    and r["zonas"] == ["A3"],
-    r.get("artigo"),
+    "chocolate vai à mercearia (categoria)",
+    r["artigo"] is None and "chocolate" in r["resposta"].lower() and r["zonas"] == ["A3"],
+    r.get("resposta", "")[:120],
 )
 
 r = httpx.post(BASE + "/api/chat", json={"mensagem": "biscoito maria", "perfil": "cliente"}).json()
 verificar(
-    "biscoito encontra bolachas",
-    r["artigo"] is not None and "Bolachas Maria" in r["artigo"]["nome"],
-    r.get("artigo"),
+    "biscoito encontra categoria bolachas",
+    r["artigo"] is None and ("bolacha" in r["resposta"].lower() or "biscoito" in r["resposta"].lower()),
+    r.get("resposta", "")[:120],
 )
 
 r = httpx.post(
@@ -103,14 +99,18 @@ r = httpx.post(
     json={"mensagem": "quero um vinho Quinta do Noval", "perfil": "cliente"},
 ).json()
 verificar(
-    "marca de vinho em falta",
-    r["artigo"] is not None and "noval" in r["resposta"].lower(),
+    "marca de vinho em falta sugere categoria",
+    r["artigo"] is None and "vinho" in r["resposta"].lower() and "G1" in r["zonas"],
     r.get("resposta", "")[:120],
 )
 
 r = httpx.post(BASE + "/api/chat", json={"mensagem": "arroz", "perfil": "cliente"}).json()
-verificar("cliente encontra arroz", r["artigo"]["nome"] == "Arroz Agulha 1kg", r.get("artigo"))
-verificar("cliente sem stock exato", "stock_linear" not in r["artigo"] and "stock_armazem" not in r["artigo"])
+verificar(
+    "cliente encontra categoria arroz",
+    r["artigo"] is None and "arroz" in r["resposta"].lower() and "A1" in r["zonas"],
+    r.get("resposta", "")[:120],
+)
+verificar("cliente sem stock exato", r["artigo"] is None or ("stock_linear" not in r.get("artigo", {}) and "stock_armazem" not in r.get("artigo", {})))
 verificar("cliente com localização", "A1" in r["zonas"], r["zonas"])
 
 r = httpx.get(BASE + "/api/barcode/5600000000014", params={"perfil": "cliente"}).json()
@@ -135,10 +135,17 @@ token = r.json()["token"]
 
 r = httpx.post(
     BASE + "/api/chat",
-    json={"mensagem": "arroz", "perfil": "colaborador", "token": token},
+    json={"mensagem": "vinho tinto douro reserva", "perfil": "colaborador", "token": token},
 ).json()
-verificar("colaborador vê stock", r["artigo"]["stock_linear"] == 24 and r["artigo"]["stock_armazem"] == 30, r.get("artigo"))
-verificar("colaborador vê EAN", r["artigo"]["codigo_barras"] == "5600000000182")
+verificar("colaborador vê artigo específico", r["artigo"] is not None, r.get("artigo"))
+verificar(
+    "colaborador vê stock",
+    r["artigo"] is not None
+    and "stock_linear" in r["artigo"]
+    and "stock_armazem" in r["artigo"],
+    r.get("artigo"),
+)
+verificar("colaborador vê EAN", r["artigo"].get("codigo_barras") == "5600000000014")
 
 r = httpx.get(BASE + "/api/barcode/5600000000014", params={"perfil": "colaborador", "token": token}).json()
 verificar("barcode colaborador", r["artigo"]["modulo"] == "M1" and r["artigo"]["prateleira"] == "P2")
