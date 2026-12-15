@@ -8,11 +8,13 @@ from pathlib import Path
 
 from . import config
 from .database import (
+    artigos_por_categoria,
     buscar_por_codigo,
     buscar_texto,
     normalizar,
     radicais,
     registar_log,
+    resolver_categoria,
     tokens_compativeis,
     tokens_relevantes,
     vocabulario_catalogo,
@@ -618,6 +620,21 @@ _PALAVRAS_IGNORAR_CATEGORIA = {
     "encontrar", "localizar", "comprar", "rui",
 }
 
+_CONECTORES_CATEGORIA = {"em", "no", "na", "de", "do", "da", "corredor", "setor"}
+
+
+def _zona_contexto_categoria(termo_alvo: str) -> dict | None:
+    """Deteta um código de corredor/zona no texto (ex.: 'bebidas em g1')."""
+    for token in termo_alvo.split():
+        for codigo, zona in POR_CODIGO.items():
+            if normalizar(codigo) == token:
+                return zona
+    return None
+
+
+def _artigo_na_zona(artigo: dict, zona: dict) -> bool:
+    return normalizar(artigo.get("corredor_rua")) == normalizar(zona.get("codigo"))
+
 
 def _categorias_do_corredor(
     db_path: Path | str, setor: str, corredor: str, excluir: str | None = None
@@ -629,8 +646,17 @@ def _categorias_do_corredor(
     categorias: set[str] = set()
     setor_normalizado = setor.strip().lower()
     with ligar(db_path) as conn:
+        # Só sugere categorias com pelo menos 2 artigos no corredor: evita
+        # associações estranhas causadas por um único artigo mal classificado.
         linhas = conn.execute(
-            "SELECT DISTINCT categoria FROM artigos WHERE setor = ? AND corredor_rua = ? AND categoria IS NOT NULL AND categoria <> '' AND categoria <> 'Geral'",
+            """
+            SELECT categoria FROM artigos
+            WHERE setor = ? AND corredor_rua = ?
+              AND categoria IS NOT NULL AND categoria <> ''
+              AND categoria <> 'Geral'
+            GROUP BY categoria
+            HAVING COUNT(*) >= 2
+            """,
             (setor, corredor),
         ).fetchall()
     for (cat,) in linhas:
@@ -652,16 +678,55 @@ def _categorias_do_corredor(
     return sorted(categorias)
 
 
+def _corredor_principal_categoria(
+    artigos: list[dict], limite: int = 5
+) -> tuple[dict | None, list[dict]]:
+    """Escolhe o corredor onde a categoria tem mais artigos do sortido próprio
+    e devolve um artigo representativo + itens desse corredor."""
+    contagem: dict[tuple[str, str], int] = {}
+    proprios: dict[tuple[str, str], int] = {}
+    for art in artigos:
+        chave = (art.get("setor") or "", art.get("corredor_rua") or "")
+        contagem[chave] = contagem.get(chave, 0) + 1
+        if not str(art.get("id_artigo", "")).startswith("FORN"):
+            proprios[chave] = proprios.get(chave, 0) + 1
+    if not contagem:
+        return None, []
+
+    melhor = sorted(
+        contagem,
+        key=lambda chave: (-proprios.get(chave, 0), -contagem[chave], chave),
+    )[0]
+    no_corredor = [
+        art
+        for art in artigos
+        if (art.get("setor") or "", art.get("corredor_rua") or "") == melhor
+    ]
+    # Prefere o sortido próprio e artigos ativos como representativos.
+    no_corredor.sort(
+        key=lambda art: (
+            str(art.get("id_artigo", "")).startswith("FORN"),
+            art.get("estado") != "ativo",
+            art.get("nome") or "",
+        )
+    )
+    return no_corredor[0], no_corredor[:limite]
+
+
 def _resposta_categoria(
-    db_path: Path | str, perfil: str, termo: str, artigo: dict, relacionados: list[dict]
+    db_path: Path | str,
+    perfil: str,
+    termo: str,
+    artigo: dict,
+    relacionados: list[dict],
+    nome_categoria: str | None = None,
 ) -> tuple[str, list[str]]:
     """Resposta para pesquisa de categoria: indica o corredor e lista itens relacionados.
     Devolve (texto_resposta, categorias_do_corredor)."""
-    from .database import ligar
-
     zona = artigo.get("loc_simplificada") or f"{artigo.get('setor')}, {artigo.get('corredor_rua')}"
-    palavras = [p for p in termo.split() if p not in _PALAVRAS_IGNORAR_CATEGORIA]
-    nome_categoria = palavras[0] if palavras else "esta categoria"
+    if not nome_categoria:
+        palavras = [p for p in termo.split() if p not in _PALAVRAS_IGNORAR_CATEGORIA]
+        nome_categoria = palavras[0] if palavras else "esta categoria"
 
     categorias_raw = _categorias_do_corredor(
         Path(db_path), artigo.get("setor"), artigo.get("corredor_rua"), excluir=nome_categoria
@@ -788,8 +853,46 @@ async def responder(
             )
 
     else:
+        # Pesquisa direta por uma categoria do catálogo (ex.: botões
+        # "Laticínios" / "Mercearia" mostrados nas respostas de categoria).
+        # Remove palavras de intenção ("onde ficam os ...") e o contexto de
+        # corredor ("bebidas em G1") antes de associar a categoria.
+        zona_contexto = _zona_contexto_categoria(alvo_busca)
+        alvo_categoria = " ".join(
+            p
+            for p in alvo_busca.split()
+            if p not in _PALAVRAS_IGNORAR_CATEGORIA
+            and p not in _CONECTORES_CATEGORIA
+            and not (
+                zona_contexto
+                and p == normalizar(zona_contexto.get("codigo"))
+            )
+        ).strip()
+        categoria_detectada = resolver_categoria(
+            db_path, alvo_categoria or alvo_busca
+        )
+        artigo_categoria: dict | None = None
+        relacionados_categoria: list[dict] = []
+        if categoria_detectada:
+            artigos_cat = artigos_por_categoria(db_path, categoria_detectada)
+            if zona_contexto:
+                no_corredor = [
+                    art for art in artigos_cat if _artigo_na_zona(art, zona_contexto)
+                ]
+                if no_corredor:
+                    artigos_cat = no_corredor
+            artigo_categoria, relacionados_categoria = _corredor_principal_categoria(
+                artigos_cat
+            )
+            # Usa o nome da categoria e não o texto com o corredor no título.
+            alvo_categoria = categoria_detectada
+
         # ---------------- Passo 2 — catálogo estruturado ---------------- #
-        resultados = buscar_texto(db_path, alvo_busca, limite=6)
+        resultados = (
+            []
+            if artigo_categoria
+            else buscar_texto(db_path, alvo_busca, limite=6)
+        )
         melhor = resultados[0] if resultados else None
         artigo_forte = (
             melhor if melhor and float(melhor.get("score", 0)) >= LIMIAR_ARTIGO else None
@@ -818,8 +921,24 @@ async def responder(
             )
         )
 
+        # Categoria do catálogo identificada diretamente (ex.: "laticínios"):
+        # indica o corredor principal e as outras categorias desse corredor.
+        if artigo_categoria:
+            for art in relacionados_categoria:
+                art["nome_resumido"] = _resumir_nome(art["nome"])
+            zonas = _zona_do_artigo(artigo_categoria)
+            documentos = []
+            resposta, categorias = _resposta_categoria(
+                db_path,
+                perfil,
+                alvo_busca,
+                artigo_categoria,
+                relacionados_categoria,
+                nome_categoria=categoria_detectada,
+            )
+
         # Perguntas sobre a planta respondem-se diretamente com a zona.
-        if zona_alvo and (zona_exata or pergunta_espacial) and (
+        elif zona_alvo and (zona_exata or pergunta_espacial) and (
             not artigo_forte or float(artigo_forte["score"]) < 95
         ):
             resposta = _resposta_zona(perfil, zona_alvo)

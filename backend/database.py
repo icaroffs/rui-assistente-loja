@@ -370,6 +370,7 @@ def buscar_texto(db_path: Path | str, termo: str, limite: int = 6) -> list[dict]
         marca_n = normalizar(artigo["marca"] or "")
         setor_n = normalizar(artigo["setor"])
         corredor_n = normalizar(artigo["corredor_rua"])
+        categoria_n = normalizar(artigo.get("categoria") or "")
         combinado = f"{nome_n} {marca_n}".strip()
 
         score = max(
@@ -448,6 +449,54 @@ def buscar_texto(db_path: Path | str, termo: str, limite: int = 6) -> list[dict]
         )
     )
     return resultados[:limite]
+
+
+CATEGORIAS_GENERICAS = {
+    "geral",
+    "alimentar",
+    "nao alimentar",
+    "setor alimentar",
+    "setor nao alimentar",
+    "ambiente",
+}
+
+
+def resolver_categoria(db_path: Path | str, termo: str) -> str | None:
+    """Associa um termo pesquisado (ex.: 'laticinios', 'mercearia') a uma
+    categoria existente no catálogo, tolerando acentos e plural/singular."""
+    alvo = normalizar(termo)
+    if not alvo:
+        return None
+    alvo_tokens = alvo.split()
+
+    with ligar(db_path) as conn:
+        linhas = conn.execute(
+            "SELECT DISTINCT categoria FROM artigos "
+            "WHERE categoria IS NOT NULL AND TRIM(categoria) <> ''"
+        ).fetchall()
+
+    for (categoria,) in linhas:
+        categoria = (categoria or "").strip()
+        cat_norm = normalizar(categoria)
+        if not cat_norm or cat_norm in CATEGORIAS_GENERICAS:
+            continue
+        if alvo == cat_norm:
+            return categoria
+        cat_tokens = cat_norm.split()
+        if len(alvo_tokens) == len(cat_tokens) and all(
+            tokens_compativeis(a, b) for a, b in zip(alvo_tokens, cat_tokens)
+        ):
+            return categoria
+    return None
+
+
+def artigos_por_categoria(db_path: Path | str, categoria: str) -> list[dict]:
+    """Devolve todos os artigos associados a uma categoria do catálogo."""
+    with ligar(db_path) as conn:
+        linhas = conn.execute(
+            "SELECT * FROM artigos WHERE categoria = ? ORDER BY nome", (categoria,)
+        ).fetchall()
+    return [_artigo_para_dict(linha) for linha in linhas]
 
 
 def artigo_por_id(db_path: Path | str, id_artigo: str) -> dict | None:

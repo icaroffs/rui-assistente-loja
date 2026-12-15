@@ -1,9 +1,10 @@
-const NOME_CACHE = "rui-v1";
+const NOME_CACHE = "rui-v3";
 const ARQUIVOS_ESTATICOS = [
   "/",
   "/static/index.html",
   "/static/style.css",
   "/static/app.js",
+  "/static/zxing-browser.min.js",
   "/static/planta_loja.svg",
   "/icon-192.png",
   "/icon-512.png",
@@ -32,9 +33,12 @@ self.addEventListener("activate", (evento) => {
   self.clients.claim();
 });
 
-// Estratégia: cache-first para assets estáticos, network-first para a API.
+// Estratégia: network-first para páginas/código (evita UI desatualizada),
+// cache-first para os restantes assets, network-first para a API.
 self.addEventListener("fetch", (evento) => {
+  if (evento.request.method !== "GET") return;
   const url = new URL(evento.request.url);
+  if (url.origin !== self.location.origin) return;
 
   // API do backend: tenta rede primeiro, cai no cache se falhar.
   if (url.pathname.startsWith("/api/")) {
@@ -44,13 +48,35 @@ self.addEventListener("fetch", (evento) => {
     return;
   }
 
-  // Assets estáticos: cache-first.
+  // Página HTML e código principal: rede primeiro, cache como fallback.
+  const redePrimeiro =
+    evento.request.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname === "/static/app.js" ||
+    url.pathname === "/static/style.css" ||
+    url.pathname === "/static/zxing-browser.min.js";
+
+  if (redePrimeiro) {
+    evento.respondWith(
+      fetch(evento.request)
+        .then((resposta) => {
+          if (resposta && resposta.status === 200) {
+            const copia = resposta.clone();
+            caches.open(NOME_CACHE).then((cache) => cache.put(evento.request, copia));
+          }
+          return resposta;
+        })
+        .catch(() => caches.match(evento.request))
+    );
+    return;
+  }
+
+  // Restantes assets estáticos: cache-first.
   evento.respondWith(
     caches.match(evento.request).then((respostaCache) => {
       if (respostaCache) return respostaCache;
       return fetch(evento.request).then((resposta) => {
-        // Guarda na cache apenas respostas bem-sucedidas de mesma origem.
-        if (resposta && resposta.status === 200 && url.origin === self.location.origin) {
+        if (resposta && resposta.status === 200) {
           const copia = resposta.clone();
           caches.open(NOME_CACHE).then((cache) => cache.put(evento.request, copia));
         }

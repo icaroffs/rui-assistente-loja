@@ -11,6 +11,8 @@ data/loja_rui.db-wal
 data/loja_rui.db-shm
 data/rag_index.json
 data/.auth_secret
+data/certs/
+data/*.log
 data/backups/
 data/staging_catalogo*.csv
 

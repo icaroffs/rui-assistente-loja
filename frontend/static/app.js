@@ -14,6 +14,7 @@
     stream: null,
     detector: null,
     zxingReader: null,
+    zxingControls: null,
     zxingScanning: false,
     scanTimer: null,
     scanFechado: true,
@@ -384,10 +385,13 @@
       const categoriasAcoes = criar("div", "acoes");
       const label = criar("div", "chips-label", "Também encontra neste corredor:");
       categoriasAcoes.appendChild(label);
+      const zonaContexto = dados.zonas && dados.zonas.length ? dados.zonas[0] : null;
       dados.categorias.forEach((categoria) => {
         const botao = criar("button", "link-btn categoria", categoria);
         botao.type = "button";
-        botao.addEventListener("click", () => enviar(categoria));
+        botao.addEventListener("click", () =>
+          enviar(zonaContexto ? `${categoria} em ${zonaContexto}` : categoria)
+        );
         categoriasAcoes.appendChild(botao);
       });
       conteudo.appendChild(categoriasAcoes);
@@ -796,14 +800,16 @@
     estado.zxingScanning = false;
     clearTimeout(estado.scanTimer);
     estado.scanTimer = null;
-    if (estado.zxingReader) {
+    if (estado.zxingControls) {
       try {
-        estado.zxingReader.stop();
+        estado.zxingControls.stop();
       } catch (_) {
         /* ignora erros ao parar */
       }
-      estado.zxingReader = null;
+      estado.zxingControls = null;
     }
+    estado.zxingReader = null;
+    estado.detector = null;
     if (estado.stream) {
       estado.stream.getTracks().forEach((track) => track.stop());
       estado.stream = null;
@@ -812,7 +818,7 @@
   };
 
   const detetarCodigo = async () => {
-    if (estado.scanFechado) return;
+    if (estado.scanFechado || !estado.detector) return;
     try {
       const codigos = await estado.detector.detect(el.video);
       if (codigos && codigos.length && codigos[0].rawValue) {
@@ -826,77 +832,66 @@
     } catch (_) {
       /* ignora falhas de leitura e tenta novamente */
     }
-    estado.scanTimer = setTimeout(detetarCodigo, 350);
+    if (!estado.scanFechado && estado.detector) {
+      estado.scanTimer = setTimeout(detetarCodigo, 350);
+    }
   };
 
   const formatosSuportados = async () => {
     const pretendidos = ["ean_13", "ean_8", "code_128", "upc_a", "upc_e"];
     try {
-      if (typeof BarcodeDetector.getSupportedFormats === "function") {
-        const suportados = await BarcodeDetector.getSupportedFormats();
-        const disponiveis = pretendidos.filter((formato) => suportados.includes(formato));
-        if (disponiveis.length) return disponiveis;
+      if (typeof window.BarcodeDetector.getSupportedFormats === "function") {
+        const suportados = await window.BarcodeDetector.getSupportedFormats();
+        return pretendidos.filter((formato) => suportados.includes(formato));
       }
     } catch (_) {
-      /* usa o conjunto por omissão */
+      /* sem lista de formatos: tenta os formatos por omissão */
     }
     return ["ean_13", "ean_8"];
   };
 
   const iniciarZXing = async (stream) => {
     estado.stream = stream;
-    el.video.srcObject = estado.stream;
+    estado.scanFechado = false;
+    estado.zxingScanning = true;
 
-    // Forçar reprodução do vídeo
-    try {
-      await el.video.play();
-    } catch (erroPlay) {
-      console.log("[Rui Scanner] Erro ao dar play no vídeo:", erroPlay.name);
-    }
-
-    console.log(
-      `[Rui Scanner] Vídeo: srcObject=${!!el.video.srcObject}, ` +
-      `readyState=${el.video.readyState}, ` +
-      `videoWidth=${el.video.videoWidth}, videoHeight=${el.video.videoHeight}, ` +
-      `paused=${el.video.paused}, ` +
-      `display=${window.getComputedStyle(el.video).display}, ` +
-      `visibility=${window.getComputedStyle(el.video).visibility}, ` +
-      `opacity=${window.getComputedStyle(el.video).opacity}`
-    );
-
-    const reader = new window.ZXing.BrowserMultiFormatReader();
-    // Preferir EAN/UPC para maior velocidade e precisão em códigos de barras
+    const ZX = window.ZXingBrowser;
+    // Preferir EAN/UPC para maior velocidade e precisão em códigos de barras.
     const formatos = [
-      window.ZXing.BarcodeFormat.EAN_13,
-      window.ZXing.BarcodeFormat.EAN_8,
-      window.ZXing.BarcodeFormat.UPC_A,
-      window.ZXing.BarcodeFormat.UPC_E,
-      window.ZXing.BarcodeFormat.CODE_128,
-    ];
+      ZX.BarcodeFormat.EAN_13,
+      ZX.BarcodeFormat.EAN_8,
+      ZX.BarcodeFormat.UPC_A,
+      ZX.BarcodeFormat.UPC_E,
+      ZX.BarcodeFormat.CODE_128,
+    ].filter((formato) => formato !== undefined);
+    const reader = new ZX.BrowserMultiFormatReader(new Map(), {
+      delayBetweenScanAttempts: 150,
+      delayBetweenScanSuccess: 700,
+      tryPlayVideoTimeout: 8000,
+    });
     try {
-      reader.setOptions({ formats });
+      reader.possibleFormats = formatos;
     } catch (_) {
-      /* opções não suportadas nesta versão — ignora */
+      /* se não suportar a restrição, usa todos os formatos */
     }
     estado.zxingReader = reader;
-    estado.zxingScanning = true;
-    estado.scanFechado = false;
 
-    reader.decodeFromInputVideoElementContinuously(el.video, (resultado, erro) => {
+    const controls = await reader.decodeFromStream(stream, el.video, (resultado, _erro, ctrl) => {
       if (!estado.zxingScanning) return;
       if (resultado) {
         const codigo = resultado.getText();
+        try {
+          if (ctrl) ctrl.stop();
+        } catch (_) {
+          /* ignora */
+        }
         pararScanner();
         fecharModal("modal-scan");
         el.scanManual.value = "";
         enviar(codigo);
-        return;
-      }
-      if (erro && estado.zxingScanning) {
-        /* falha de leitura de frame — tenta novamente automaticamente */
       }
     });
-
+    estado.zxingControls = controls;
     el.scanEstado.textContent = "Aponte a câmara ao código de barras.";
     console.log("[Rui Scanner] ZXing ativo. Câmara pronta.");
   };
@@ -949,24 +944,37 @@
         }
       }
 
-      // Usa BarcodeDetector se o navegador suportar; caso contrário, recorre ao ZXing.
-      if ("BarcodeDetector" in window) {
-        el.video.srcObject = stream;
-        await el.video.play();
-        estado.stream = stream;
-        estado.detector = new BarcodeDetector({
-          formats: await formatosSuportados(),
-        });
-        estado.scanFechado = false;
-        el.scanEstado.textContent = "Aponte a câmara ao código de barras.";
-        console.log(
-          `[Rui Scanner] BarcodeDetector ativo (câmera ${modoUsado}).`
-        );
-        detetarCodigo();
-      } else if (window.ZXing) {
+      // Usa BarcodeDetector se o navegador suportar formatos de código de
+      // barras; caso contrário (ou se falhar), recorre ao ZXing local.
+      let iniciado = false;
+      if (typeof window.BarcodeDetector === "function") {
+        try {
+          const formatos = await formatosSuportados();
+          if (formatos.length) {
+            el.video.srcObject = stream;
+            await el.video.play();
+            estado.stream = stream;
+            estado.detector = new window.BarcodeDetector({ formats: formatos });
+            estado.scanFechado = false;
+            el.scanEstado.textContent = "Aponte a câmara ao código de barras.";
+            console.log(
+              `[Rui Scanner] BarcodeDetector ativo (câmera ${modoUsado}).`
+            );
+            detetarCodigo();
+            iniciado = true;
+          }
+        } catch (erroBD) {
+          console.log("[Rui Scanner] BarcodeDetector falhou, a usar ZXing:", erroBD);
+          estado.detector = null;
+          estado.scanFechado = true;
+        }
+      }
+      if (!iniciado && window.ZXingBrowser) {
         await iniciarZXing(stream);
         console.log(`[Rui Scanner] ZXing ativo (câmera ${modoUsado}).`);
-      } else {
+        iniciado = true;
+      }
+      if (!iniciado) {
         pararScanner();
         el.scanEstado.textContent =
           "Leitura automática indisponível neste navegador. Introduza o código de barras abaixo.";

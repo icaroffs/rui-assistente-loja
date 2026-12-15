@@ -90,6 +90,22 @@ async def pwaicon512():
     return FileResponse(str(caminho), media_type="image/png")
 
 
+@app.get("/ca.crt", include_in_schema=False)
+async def certificado_ca():
+    """Permite descarregar a CA local no telemóvel para confiar no HTTPS."""
+    caminho = config.DATA_DIR / "certs" / "ca.crt"
+    if not caminho.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="Certificado CA não encontrado. Execute scripts/gerar_certificado.py.",
+        )
+    return FileResponse(
+        str(caminho),
+        media_type="application/x-x509-ca-cert",
+        filename="rui-ca.crt",
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Interface e saúde
 # --------------------------------------------------------------------------- #
