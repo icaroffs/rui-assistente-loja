@@ -20,3 +20,8 @@ Thumbs.db
 
 # Artefato de entrega Moodle (gerar antes de submeter, não versionar)
 rui-assistente-loja-moodle.zip
+
+# Documentos internos de acompanhamento (manter na pasta, não versionar)
+CONTEXTO_PROJETO.md
+REFLEXAO_IA_CHATBOT_RAG.md
+APRESENTACAO_DEMO.md
