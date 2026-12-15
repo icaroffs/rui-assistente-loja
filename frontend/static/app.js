@@ -13,6 +13,8 @@
     aEnviar: false,
     stream: null,
     detector: null,
+    zxingReader: null,
+    zxingScanning: false,
     scanTimer: null,
     scanFechado: true,
     toastTimer: null,
@@ -791,8 +793,17 @@
   /* ------------------------------------------------------------------ */
   const pararScanner = () => {
     estado.scanFechado = true;
+    estado.zxingScanning = false;
     clearTimeout(estado.scanTimer);
     estado.scanTimer = null;
+    if (estado.zxingReader) {
+      try {
+        estado.zxingReader.stop();
+      } catch (_) {
+        /* ignora erros ao parar */
+      }
+      estado.zxingReader = null;
+    }
     if (estado.stream) {
       estado.stream.getTracks().forEach((track) => track.stop());
       estado.stream = null;
@@ -832,39 +843,149 @@
     return ["ean_13", "ean_8"];
   };
 
+  const iniciarZXing = async (stream) => {
+    estado.stream = stream;
+    el.video.srcObject = estado.stream;
+
+    // Forçar reprodução do vídeo
+    try {
+      await el.video.play();
+    } catch (erroPlay) {
+      console.log("[Rui Scanner] Erro ao dar play no vídeo:", erroPlay.name);
+    }
+
+    console.log(
+      `[Rui Scanner] Vídeo: srcObject=${!!el.video.srcObject}, ` +
+      `readyState=${el.video.readyState}, ` +
+      `videoWidth=${el.video.videoWidth}, videoHeight=${el.video.videoHeight}, ` +
+      `paused=${el.video.paused}, ` +
+      `display=${window.getComputedStyle(el.video).display}, ` +
+      `visibility=${window.getComputedStyle(el.video).visibility}, ` +
+      `opacity=${window.getComputedStyle(el.video).opacity}`
+    );
+
+    const reader = new window.ZXing.BrowserMultiFormatReader();
+    // Preferir EAN/UPC para maior velocidade e precisão em códigos de barras
+    const formatos = [
+      window.ZXing.BarcodeFormat.EAN_13,
+      window.ZXing.BarcodeFormat.EAN_8,
+      window.ZXing.BarcodeFormat.UPC_A,
+      window.ZXing.BarcodeFormat.UPC_E,
+      window.ZXing.BarcodeFormat.CODE_128,
+    ];
+    try {
+      reader.setOptions({ formats });
+    } catch (_) {
+      /* opções não suportadas nesta versão — ignora */
+    }
+    estado.zxingReader = reader;
+    estado.zxingScanning = true;
+    estado.scanFechado = false;
+
+    reader.decodeFromInputVideoElementContinuously(el.video, (resultado, erro) => {
+      if (!estado.zxingScanning) return;
+      if (resultado) {
+        const codigo = resultado.getText();
+        pararScanner();
+        fecharModal("modal-scan");
+        el.scanManual.value = "";
+        enviar(codigo);
+        return;
+      }
+      if (erro && estado.zxingScanning) {
+        /* falha de leitura de frame — tenta novamente automaticamente */
+      }
+    });
+
+    el.scanEstado.textContent = "Aponte a câmara ao código de barras.";
+    console.log("[Rui Scanner] ZXing ativo. Câmara pronta.");
+  };
+
   const abrirScanner = async () => {
     abrirModal("modal-scan");
     el.scanEstado.textContent = "A preparar a câmara…";
     el.scanManual.value = "";
 
-    if (!("BarcodeDetector" in window)) {
-      el.scanEstado.textContent =
-        "Leitura automática indisponível neste navegador. Introduza o código de barras abaixo.";
-      return;
-    }
+    console.log("[Rui Scanner] A abrir scanner…");
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       el.scanEstado.textContent =
         "A câmara requer ligação segura (HTTPS ou localhost). Introduza o código abaixo.";
+      console.log("[Rui Scanner] getUserMedia não disponível.");
       return;
     }
 
-    try {
-      estado.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
+    const tentarCamara = async (facingMode) => {
+      console.log(`[Rui Scanner] A pedir câmara: ${facingMode}`);
+      return await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facingMode } },
         audio: false,
       });
-      el.video.srcObject = estado.stream;
-      await el.video.play();
-      estado.detector = new BarcodeDetector({
-        formats: await formatosSuportados(),
-      });
-      estado.scanFechado = false;
-      el.scanEstado.textContent = "Aponte a câmara ao código de barras.";
-      detetarCodigo();
+    };
+
+    try {
+      let stream = null;
+      let modoUsado = null;
+
+      // Tenta primeiro a traseira; se não houver (ex.: portátil só com frontal),
+      // tenta a frontal como fallback.
+      try {
+        stream = await tentarCamara("environment");
+        modoUsado = "environment";
+      } catch (erroTraseira) {
+        console.log(
+          "[Rui Scanner] Câmera traseira indisponível, a tentar frontal…",
+          erroTraseira.name
+        );
+        try {
+          stream = await tentarCamara("user");
+          modoUsado = "user";
+        } catch (erroFrontal) {
+          console.log(
+            "[Rui Scanner] Câmera frontal também indisponível.",
+            erroFrontal.name
+          );
+          throw erroFrontal;
+        }
+      }
+
+      // Usa BarcodeDetector se o navegador suportar; caso contrário, recorre ao ZXing.
+      if ("BarcodeDetector" in window) {
+        el.video.srcObject = stream;
+        await el.video.play();
+        estado.stream = stream;
+        estado.detector = new BarcodeDetector({
+          formats: await formatosSuportados(),
+        });
+        estado.scanFechado = false;
+        el.scanEstado.textContent = "Aponte a câmara ao código de barras.";
+        console.log(
+          `[Rui Scanner] BarcodeDetector ativo (câmera ${modoUsado}).`
+        );
+        detetarCodigo();
+      } else if (window.ZXing) {
+        await iniciarZXing(stream);
+        console.log(`[Rui Scanner] ZXing ativo (câmera ${modoUsado}).`);
+      } else {
+        pararScanner();
+        el.scanEstado.textContent =
+          "Leitura automática indisponível neste navegador. Introduza o código de barras abaixo.";
+        console.log("[Rui Scanner] Nem BarcodeDetector nem ZXing disponíveis.");
+      }
     } catch (erro) {
       pararScanner();
-      el.scanEstado.textContent =
-        "Não foi possível aceder à câmara. Introduza o código de barras abaixo.";
+      let msg = "Não foi possível aceder à câmara. Introduza o código de barras abaixo.";
+      if (erro.name === "NotAllowedError") {
+        msg =
+          "Permissão da câmara negada. Conceda acesso e tente novamente, ou introduza o código abaixo.";
+      } else if (erro.name === "NotFoundError") {
+        msg = "Nenhuma câmara encontrada. Introduza o código de barras abaixo.";
+      } else if (erro.name === "NotSupportedError" || erro.name === "TypeError") {
+        msg =
+          "Este navegador não suporta leitura automática. Introduza o código abaixo.";
+      }
+      el.scanEstado.textContent = msg;
+      console.log("[Rui Scanner] Erro ao aceder à câmara:", erro);
     }
   };
 

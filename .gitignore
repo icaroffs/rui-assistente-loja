@@ -16,3 +16,6 @@ data/staging_catalogo*.csv
 # Sistema
 Thumbs.db
 .DS_Store
+
+# Artefato de entrega Moodle (gerar antes de submeter, não versionar)
+rui-assistente-loja-moodle.zip

@@ -134,7 +134,7 @@
         <button type="button" class="close" data-fechar aria-label="Fechar">×</button>
       </header>
       <div class="scanner">
-        <video id="video-scan" playsinline muted></video>
+        <video id="video-scan" playsinline muted autoplay></video>
         <div class="scan-frame" aria-hidden="true"></div>
       </div>
       <p id="scan-estado" class="modal-sub">A preparar a câmara…</p>
@@ -150,6 +150,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- ZXing: leitura de código de barras via câmera (fallback quando BarcodeDetector não existe) -->
+  <script src="https://unpkg.com/@zxing/browser"></script>
   <script src="/static/app.js"></script>
   <script>
     // Regista o Service Worker da PWA (apenas em contexto seguro / localhost).
